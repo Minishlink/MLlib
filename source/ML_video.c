@@ -416,14 +416,13 @@ void _drawImage(GXTexObj *texObj, u8 *data, int x, int y, u16 _width, u16 _heigh
 	if(tiled)
 	{
 		u16 nbTileW = textureWidth/tileWidth;
-		u16 nbTileH = textureHeight/tileHeight;
-	
+		
 		// Frame Correction by spiffen
 		f32 FRAME_CORR = 0.001f;
-		s1 = (((frame%nbTileW))/(f32)nbTileW)+(FRAME_CORR/textureWidth);
-		s2 = (((frame%nbTileW)+1)/(f32)nbTileW)-(FRAME_CORR/textureWidth);
-		t1 = (((int)(frame/nbTileW))/(f32)nbTileH)+(FRAME_CORR/textureHeight);
-		t2 = (((int)(frame/nbTileW)+1)/(f32)nbTileH)-(FRAME_CORR/textureHeight);
+		s1 = (frame%nbTileW*tileWidth+FRAME_CORR)/textureWidth;
+		s2 = ((frame%nbTileW+1)*tileWidth-FRAME_CORR)/textureWidth;
+		t1 = (frame/nbTileW*tileHeight+FRAME_CORR)/textureHeight;
+		t2 = ((frame/nbTileW+1)*tileHeight-FRAME_CORR)/textureHeight;
 		
 		width = tileWidth*0.5f;
 		height = tileHeight*0.5f;
