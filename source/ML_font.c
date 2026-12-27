@@ -57,19 +57,20 @@ void ML_DeleteFont(ML_Font *font)
 	GX_DrawDone();
 	GX_Flush();
 	
-	ftMap *s;
+	ftMap *s, *next;
 
-	for(s = font->fontData; s != NULL; s = s->hh.next)
+	for(s = font->fontData; s != NULL; s = next)
 	{
-    	if(s->charData.glyphDataTexture) { free(s->charData.glyphDataTexture); s->charData.glyphDataTexture = NULL; }
+		next = s->hh.next;
+		HASH_DEL(font->fontData, s);
+		free(s->charData.glyphDataTexture);
+		free(s);
 	}
 	
 	FT_Done_Face(font->ftFace);
 	font->ftFace = NULL;
 	free(font->fileData);
 	font->fileData = NULL;
-
-	if(font->fontData) { HASH_CLEAR(hh, font->fontData); font->fontData = NULL; }	
 }
 
 bool ML_LoadFontFromFile(ML_Font *font, const char *filename, FT_UInt pointSize)
