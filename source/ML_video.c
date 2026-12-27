@@ -593,6 +593,9 @@ void ML_GX_Init()
 	// clears the bg to color and clears the z buffer
 	GX_SetCopyClear(background, 0x00ffffff);
 
+	// GX draws this height, then stretches it to the one of the TV, for example in PAL
+	_screenHeight = screenMode->efbHeight;
+
 	// other gx setup
 	yscale = GX_GetYScaleFactor(screenMode->efbHeight,screenMode->xfbHeight);
 	xfbHeight = GX_SetDispCopyYScale(yscale);
