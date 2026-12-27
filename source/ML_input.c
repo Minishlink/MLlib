@@ -160,6 +160,13 @@ int ML_GetWiimoteExtension(u8 wpad)
 	return data->exp.type;
 }
 
+// An uncalibrated stick gives NaN
+static void _setStick(Joystick *stick, joystick_t js)
+{
+	stick->Angle = isnan(js.ang) ? 0 : js.ang;
+	stick->Magnitude = isnan(js.mag) ? 0 : js.mag;
+}
+
 void ML_GetNunchuk()
 {
 	u32 pressed = 0, up = 0;
@@ -192,8 +199,7 @@ void ML_GetNunchuk()
 		Nunchuk[i].Held.Z = (pressed & WPAD_NUNCHUK_BUTTON_Z);
 
 		// Nunchuk Stick
-		Nunchuk[i].Stick.Angle = data.nunchuk.js.ang;    
-		Nunchuk[i].Stick.Magnitude = data.nunchuk.js.mag; 
+		_setStick(&Nunchuk[i].Stick, data.nunchuk.js);
 		Nunchuk[i].GForce.X = data.nunchuk.gforce.x;
 		Nunchuk[i].GForce.Y = data.nunchuk.gforce.y;
 		Nunchuk[i].GForce.Z = data.nunchuk.gforce.z;
@@ -289,10 +295,8 @@ void ML_GetCPad()
 		CPad[i].Held.ZR = (pressed & WPAD_CLASSIC_BUTTON_ZR);
 		
 		// Sticks
-		CPad[i].LeftStick.Angle = data.classic.ljs.ang;    
-		CPad[i].LeftStick.Magnitude = data.classic.ljs.mag; 	
-		CPad[i].RightStick.Angle = data.classic.rjs.ang;    
-		CPad[i].RightStick.Magnitude = data.classic.rjs.mag; 
+		_setStick(&CPad[i].LeftStick, data.classic.ljs);
+		_setStick(&CPad[i].RightStick, data.classic.rjs);
 	}
 }
 
@@ -355,8 +359,7 @@ void ML_GetGuitar()
 		Guitar[i].Held.StrumDown = (pressed & WPAD_GUITAR_HERO_3_BUTTON_STRUM_DOWN);
 		
 		// Stick
-		Guitar[i].Stick.Angle = data.gh3.js.ang;    
-		Guitar[i].Stick.Magnitude = data.gh3.js.mag; 	
+		_setStick(&Guitar[i].Stick, data.gh3.js);
 	}
 }
 

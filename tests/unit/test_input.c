@@ -63,3 +63,30 @@ TEST(other_expansion)
 	ML_EnableCPad(0);
 	ML_EnableGuitar(0);
 }
+
+TEST(uncalibrated_stick)
+{
+	ML_EnableNunchuk(1);
+	fakeWiimotes[0].expansion.nunchuk.js.ang = NAN;
+	fakeWiimotes[0].expansion.nunchuk.js.mag = NAN;
+	getExpansions(WPAD_EXP_NUNCHUK, 0);
+	CHECK(Nunchuk[0].Stick.Angle == 0 && Nunchuk[0].Stick.Magnitude == 0);
+	ML_EnableNunchuk(0);
+
+	ML_EnableCPad(1);
+	fakeWiimotes[0].expansion.classic.ljs.ang = NAN;
+	fakeWiimotes[0].expansion.classic.ljs.mag = NAN;
+	fakeWiimotes[0].expansion.classic.rjs.ang = NAN;
+	fakeWiimotes[0].expansion.classic.rjs.mag = NAN;
+	getExpansions(WPAD_EXP_CLASSIC, 0);
+	CHECK(CPad[0].LeftStick.Angle == 0 && CPad[0].LeftStick.Magnitude == 0);
+	CHECK(CPad[0].RightStick.Angle == 0 && CPad[0].RightStick.Magnitude == 0);
+	ML_EnableCPad(0);
+
+	ML_EnableGuitar(1);
+	fakeWiimotes[0].expansion.gh3.js.ang = NAN;
+	fakeWiimotes[0].expansion.gh3.js.mag = NAN;
+	getExpansions(WPAD_EXP_GUITARHERO3, 0);
+	CHECK(Guitar[0].Stick.Angle == 0 && Guitar[0].Stick.Magnitude == 0);
+	ML_EnableGuitar(0);
+}
