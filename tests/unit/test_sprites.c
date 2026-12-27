@@ -125,3 +125,17 @@ TEST(text_longer_than_the_buffer)
 	ML_DrawSpriteText(&sprite, 0, 0, "%s", longText);
 	CHECK(drawnCount > 0);
 }
+
+TEST(text_ending_on_the_bottom_limit)
+{
+	ML_Sprite sprite = textSprite();
+	ML_DrawSpriteTextBox(&sprite, 0, 0, 100, 16, "abc");
+	CHECK_EQUAL(drawnCount, 3);
+}
+
+TEST(text_below_the_bottom_limit)
+{
+	ML_Sprite sprite = textSprite();
+	ML_DrawSpriteTextBox(&sprite, 0, 0, 100, 20, "ab\ncd");
+	CHECK_EQUAL(drawnCount, 2);
+}
