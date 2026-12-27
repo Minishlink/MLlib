@@ -301,7 +301,7 @@ bool ML_Screenshot(const char *filename)
 		png_uint_32 rowbytes;
 		unsigned int x, y, buffWidth;
 		unsigned int width = screenMode->fbWidth;
-		unsigned int height = screenMode->efbHeight;
+		unsigned int height = screenMode->xfbHeight;
 		void *buffer = xfb[whichfb];
 		FILE *fp;		
 
