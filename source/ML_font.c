@@ -510,7 +510,7 @@ uint16_t FreeTypeGX_adjustTextureHeight(uint16_t textureHeight) {
 void FreeTypeGX_charToWideChar(char* strChar, wchar_t *strWChar)
 {
 	int bt = mbstowcs(strWChar, strChar, strlen(strChar));
-	if (bt) 
+	if (bt > 0) // -1 on an invalid sequence
 	{
 		strWChar[bt] = (wchar_t)'\0';
 		return;
