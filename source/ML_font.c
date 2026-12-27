@@ -187,6 +187,7 @@ u16 ML_DrawText(ML_Font *font, int x, int y, char *text, ...)
 	uint16_t i = 0;
 	GXTexObj glyphTexture;
 	FT_Vector pairDelta;
+	ftgxCharData* prevData = NULL; // for kerning
 
 	GXColor colorTemp = font->color;
 
@@ -256,11 +257,13 @@ u16 ML_DrawText(ML_Font *font, int x, int y, char *text, ...)
 					case L'n': // jump line
 							x_pos = x;
 							y_pos += newLineHeight;
+							prevData = NULL;
 							i++;
 							draw = false;
 						break;
 					case L't': // tabulation
 							x_pos += 12*3;
+							prevData = NULL;
 							i++;
 							draw = false;
 						break;
@@ -280,15 +283,12 @@ u16 ML_DrawText(ML_Font *font, int x, int y, char *text, ...)
 
 			if(glyphData != NULL)
 			{
-				if(font->ftKerningEnabled && i)
+				if(font->ftKerningEnabled && prevData != NULL)
 				{
-					ftgxCharData* prevData = _findCharData(font, wText[i-1]);
-					if(prevData != NULL)
-					{
-						FT_Get_Kerning(font->ftFace, prevData->glyphIndex, glyphData->glyphIndex, FT_KERNING_DEFAULT, &pairDelta);
-						x_pos += pairDelta.x >> 6;
-					}
+					FT_Get_Kerning(font->ftFace, prevData->glyphIndex, glyphData->glyphIndex, FT_KERNING_DEFAULT, &pairDelta);
+					x_pos += pairDelta.x >> 6;
 				}
+				prevData = glyphData;
 
 				GX_InitTexObj(&glyphTexture, glyphData->glyphDataTexture, glyphData->textureWidth, glyphData->textureHeight, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
 				if(!getAA())
@@ -342,6 +342,7 @@ ML_TextInfo ML_GetTextInfo(ML_Font* font, char* text, ...)
 	uint16_t x_offset = 0, y_offset = 0;
 	uint16_t i = 0;
 	FT_Vector pairDelta;
+	ftgxCharData* prevData = NULL; // for kerning
 	
 	if(font->style & FONT_JUSTIFY_MASK)
 		x_offset = FreeTypeGX_getStyleOffsetWidth(FreeTypeGX_getWidth(font, wText), font->style);
@@ -358,12 +359,14 @@ ML_TextInfo ML_GetTextInfo(ML_Font* font, char* text, ...)
 				if (x_pos - x > textinfo.width) textinfo.width = x_pos - x;
 				x_pos = x;
 				y_pos += newLineHeight;
+				prevData = NULL;
 				i++;
 				draw = FALSE;
 			}
 			else if(wText[i+1] == L't')
 			{
 				x_pos+= 12*3;
+				prevData = NULL;
 				i++;
 				draw = FALSE;
 			}
@@ -383,15 +386,12 @@ ML_TextInfo ML_GetTextInfo(ML_Font* font, char* text, ...)
 			
 			if(glyphData != NULL)
 			{
-				if(font->ftKerningEnabled && i)
+				if(font->ftKerningEnabled && prevData != NULL)
 				{
-					ftgxCharData* prevData = _findCharData(font, wText[i-1]);
-					if(prevData != NULL)
-					{
-						FT_Get_Kerning(font->ftFace, prevData->glyphIndex, glyphData->glyphIndex, FT_KERNING_DEFAULT, &pairDelta);
-						x_pos += pairDelta.x >> 6;
-					}
+					FT_Get_Kerning(font->ftFace, prevData->glyphIndex, glyphData->glyphIndex, FT_KERNING_DEFAULT, &pairDelta);
+					x_pos += pairDelta.x >> 6;
 				}
+				prevData = glyphData;
 				
 				x_pos += glyphData->glyphAdvanceX;
 				
@@ -578,6 +578,7 @@ uint16_t FreeTypeGX_getWidth(ML_Font *font, const wchar_t *text)
 	uint16_t strWidth = 0, maxWidth = 0;
 	FT_Vector pairDelta;
 	int i = 0;
+	ftgxCharData* prevData = NULL; // for kerning
 
 	while(text[i])
 	{
@@ -592,12 +593,14 @@ uint16_t FreeTypeGX_getWidth(ML_Font *font, const wchar_t *text)
 			{
 				if(strWidth > maxWidth) maxWidth = strWidth;
 				strWidth = 0;
+				prevData = NULL;
 				i += 2;
 				continue;
 			}
 			if(text[i+1] == L't')
 			{
 				strWidth += 12*3;
+				prevData = NULL;
 				i += 2;
 				continue;
 			}
@@ -607,15 +610,12 @@ uint16_t FreeTypeGX_getWidth(ML_Font *font, const wchar_t *text)
 
 		if(glyphData != NULL)
 		{
-			if(font->ftKerningEnabled && (i > 0))
+			if(font->ftKerningEnabled && prevData != NULL)
 			{
-				ftgxCharData* prevData = _findCharData(font, text[i-1]);
-				if(prevData != NULL)
-				{
-					FT_Get_Kerning(font->ftFace, prevData->glyphIndex, glyphData->glyphIndex, FT_KERNING_DEFAULT, &pairDelta);
-					strWidth += pairDelta.x >> 6;
-				}
+				FT_Get_Kerning(font->ftFace, prevData->glyphIndex, glyphData->glyphIndex, FT_KERNING_DEFAULT, &pairDelta);
+				strWidth += pairDelta.x >> 6;
 			}
+			prevData = glyphData;
 
 			strWidth += glyphData->glyphAdvanceX;
 		}
