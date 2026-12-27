@@ -165,9 +165,19 @@ void ML_GetNunchuk()
 	u32 pressed = 0, up = 0;
 	u8 i = 0;
 	expansion_t data;
+	u32 type;
 	
 	for(i = 0; i < nb_wiimote; i++)
 	{
+		WPAD_Expansion(i, &data);
+		if(WPAD_Probe(i, &type) != WPAD_ERR_NONE || data.type != WPAD_EXP_NUNCHUK)
+		{
+			Nunchuk_Buttons released = Nunchuk[i].Held;
+			memset(&Nunchuk[i], 0, sizeof(Nunchuks));
+			Nunchuk[i].Released = released;
+			continue;
+		}
+
 		pressed = WPAD_ButtonsHeld(i);
 		up = WPAD_ButtonsUp(i);
 
@@ -182,7 +192,6 @@ void ML_GetNunchuk()
 		Nunchuk[i].Held.Z = (pressed & WPAD_NUNCHUK_BUTTON_Z);
 
 		// Nunchuk Stick
-		WPAD_Expansion(i, &data);
 		Nunchuk[i].Stick.Angle = data.nunchuk.js.ang;    
 		Nunchuk[i].Stick.Magnitude = data.nunchuk.js.mag; 
 		Nunchuk[i].GForce.X = data.nunchuk.gforce.x;
@@ -202,9 +211,19 @@ void ML_GetCPad()
 	u32 pressed = 0, up = 0;
 	u8 i = 0;
 	expansion_t data;
+	u32 type;
 	
 	for(i = 0; i < nb_wiimote; i++)
 	{
+		WPAD_Expansion(i, &data);
+		if(WPAD_Probe(i, &type) != WPAD_ERR_NONE || data.type != WPAD_EXP_CLASSIC)
+		{
+			CPad_Buttons released = CPad[i].Held;
+			memset(&CPad[i], 0, sizeof(CPads));
+			CPad[i].Released = released;
+			continue;
+		}
+
 		pressed = WPAD_ButtonsHeld(i);
 		up = WPAD_ButtonsUp(i);
 
@@ -270,7 +289,6 @@ void ML_GetCPad()
 		CPad[i].Held.ZR = (pressed & WPAD_CLASSIC_BUTTON_ZR);
 		
 		// Sticks
-		WPAD_Expansion(i, &data);
 		CPad[i].LeftStick.Angle = data.classic.ljs.ang;    
 		CPad[i].LeftStick.Magnitude = data.classic.ljs.mag; 	
 		CPad[i].RightStick.Angle = data.classic.rjs.ang;    
@@ -283,9 +301,19 @@ void ML_GetGuitar()
 	u32 pressed = 0, up = 0;
 	u8 i = 0;
 	expansion_t data;
+	u32 type;
 
 	for(i = 0; i < nb_wiimote; i++)
 	{
+		WPAD_Expansion(i, &data);
+		if(WPAD_Probe(i, &type) != WPAD_ERR_NONE || data.type != WPAD_EXP_GUITARHERO3)
+		{
+			GH_Buttons released = Guitar[i].Held;
+			memset(&Guitar[i], 0, sizeof(GH));
+			Guitar[i].Released = released;
+			continue;
+		}
+
 		pressed = WPAD_ButtonsHeld(i);
 		up = WPAD_ButtonsUp(i);
 
@@ -327,7 +355,6 @@ void ML_GetGuitar()
 		Guitar[i].Held.StrumDown = (pressed & WPAD_GUITAR_HERO_3_BUTTON_STRUM_DOWN);
 		
 		// Stick
-		WPAD_Expansion(i, &data);
 		Guitar[i].Stick.Angle = data.gh3.js.ang;    
 		Guitar[i].Stick.Magnitude = data.gh3.js.mag; 	
 	}

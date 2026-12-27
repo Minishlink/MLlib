@@ -28,3 +28,38 @@ TEST(wiimote_disconnect)
 	ML_GetPads();
 	CHECK(!Wiimote[0].Released.A);
 }
+
+// The three expansions use the same bits for their buttons
+static void getExpansions(int type, u32 held)
+{
+	fakeWiimotes[0].isConnected = true;
+	fakeWiimotes[0].expansion.type = type;
+	fakeWiimotes[0].held = held;
+	ML_GetPads();
+}
+
+TEST(other_expansion)
+{
+	ML_EnableNunchuk(1);
+	ML_EnableCPad(1);
+	ML_EnableGuitar(1);
+
+	getExpansions(WPAD_EXP_CLASSIC, WPAD_CLASSIC_BUTTON_UP);
+	CHECK(CPad[0].Held.Up && !Nunchuk[0].Held.Z && !Guitar[0].Held.StrumUp);
+	getExpansions(WPAD_EXP_NUNCHUK, WPAD_NUNCHUK_BUTTON_Z);
+	CHECK(Nunchuk[0].Held.Z && !CPad[0].Held.Up && !Guitar[0].Held.StrumUp);
+	CHECK(CPad[0].Released.Up);
+	getExpansions(WPAD_EXP_GUITARHERO3, WPAD_GUITAR_HERO_3_BUTTON_STRUM_UP);
+	CHECK(Guitar[0].Held.StrumUp && !CPad[0].Held.Up && !Nunchuk[0].Held.Z);
+	CHECK(Nunchuk[0].Released.Z && !CPad[0].Released.Up);
+
+	fakeWiimotes[0].isConnected = false;
+	ML_GetPads();
+	CHECK(Guitar[0].Released.StrumUp && !Guitar[0].Held.StrumUp);
+	ML_GetPads();
+	CHECK(!Guitar[0].Released.StrumUp);
+
+	ML_EnableNunchuk(0);
+	ML_EnableCPad(0);
+	ML_EnableGuitar(0);
+}
