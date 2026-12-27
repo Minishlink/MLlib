@@ -25,6 +25,13 @@ int main(int argc, char **argv)
 }
 ```
 
+## Build
+With [Docker](https://www.docker.com/products/docker-desktop/), nothing else to install : `make docker-lib` builds the library, and `make docker-template` the template.
+
+To test it, `make -C tests unit` runs on your computer, and `make -C tests dolphin` runs in [Dolphin](https://dolphin-emu.org/download/).
+
+See [what changed](CHANGELOG.md).
+
 ## Authors :
  * Minishlink
 
