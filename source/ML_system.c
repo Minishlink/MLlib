@@ -99,6 +99,8 @@ void _flushAndClean(bool GXyes, bool refresh)
 		else ML_RefreshConsoleMode();
 	}
 	
+	if(_stopMP3System != NULL) _stopMP3System();
+	if(_stopMODSystem != NULL) _stopMODSystem();
 	if(getAsnd()) { ASND_Pause(1); ASND_End(); setAsnd(FALSE); }
 	if(getTTF()) { ML_QuitFont(); setTTF(FALSE); }
 	
