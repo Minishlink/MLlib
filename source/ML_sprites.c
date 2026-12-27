@@ -86,41 +86,7 @@ void ML_DrawTile(ML_Sprite *sprite, int x, int y, u16 frame)
 	_drawImage(&sprite->image->texObj, sprite->image->data, sprite->x, sprite->y, sprite->width, sprite->height, sprite->scaleX, sprite->scaleY, sprite->angle, sprite->alpha, sprite->tiled, frame, sprite->tileWidth, sprite->tileHeight, sprite->flipX, sprite->flipY);
 }
 
-void ML_DrawSpriteText(ML_Sprite *sprite, int x, int y, const char *text, ...)
-{ 
-	int i = 0, size = 0, j = 0; // current index, size, number of char for this line passed
-    char buffer[1024];
-	u8 c = 0; // current char
-	
-	size = strlen(text);
-	if(size > 1024) return;
-	
-    va_list argp;
-    va_start(argp, text);
-    size = vsprintf(buffer, text, argp);
-    va_end(argp);
-	
-    for(i=0; i < size; i++)
-    {
-        c = buffer[i]-32;
-        if(buffer[i] == '\n')
-        {
-        	y += sprite->tileHeight*sprite->scaleY;
-        	j = 0;
-        }
-        else if(x+j*sprite->tileWidth*sprite->scaleX >= _screenWidth) 
-        { 
-        	y += sprite->tileHeight*sprite->scaleY; 
-        	ML_DrawTile(sprite, x, y, c); 
-        	j = 0;
-        }
-        else ML_DrawTile(sprite, x+j*sprite->tileWidth*sprite->scaleX, y, c); j++;
-        
-        if(y+sprite->tileHeight*sprite->scaleY >= _screenHeight) return;
-    }
-}
-
-void ML_DrawSpriteTextBox(ML_Sprite *sprite, int x, int y, int x2, int y2, const char *text, ...)
+static void drawText(ML_Sprite *sprite, int x, int y, int right, int bottom, const char *text, va_list argp)
 {
 	int i = 0, size = 0, j = 0; // current index, size, number of char for this line passed
     char buffer[1024];
@@ -129,10 +95,7 @@ void ML_DrawSpriteTextBox(ML_Sprite *sprite, int x, int y, int x2, int y2, const
 	size = strlen(text);
 	if(size > 1024) return;
 	
-    va_list argp;
-    va_start(argp, text);
     size = vsprintf(buffer, text, argp);
-    va_end(argp);
 	
     for(i=0; i < size; i++)
     {
@@ -142,7 +105,7 @@ void ML_DrawSpriteTextBox(ML_Sprite *sprite, int x, int y, int x2, int y2, const
         	y += sprite->tileHeight*sprite->scaleY;
         	j = 0;
         }
-        else if(x+j*sprite->tileWidth*sprite->scaleX >= x2) 
+        else if(x+j*sprite->tileWidth*sprite->scaleX >= right) 
         { 
         	y += sprite->tileHeight*sprite->scaleY; 
         	ML_DrawTile(sprite, x, y, c); 
@@ -150,8 +113,24 @@ void ML_DrawSpriteTextBox(ML_Sprite *sprite, int x, int y, int x2, int y2, const
         }
         else ML_DrawTile(sprite, x+j*sprite->tileWidth*sprite->scaleX, y, c); j++;
         
-        if(y+sprite->tileHeight*sprite->scaleY >= y2) return;
+        if(y+sprite->tileHeight*sprite->scaleY >= bottom) return;
     }
+}
+
+void ML_DrawSpriteText(ML_Sprite *sprite, int x, int y, const char *text, ...)
+{
+	va_list argp;
+	va_start(argp, text);
+	drawText(sprite, x, y, _screenWidth, _screenHeight, text, argp);
+	va_end(argp);
+}
+
+void ML_DrawSpriteTextBox(ML_Sprite *sprite, int x, int y, int x2, int y2, const char *text, ...)
+{
+	va_list argp;
+	va_start(argp, text);
+	drawText(sprite, x, y, x2, y2, text, argp);
+	va_end(argp);
 }
 
 // Contribution of Cid2Mizard
