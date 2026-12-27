@@ -103,3 +103,11 @@ TEST(too_many_gamecube_pads)
 	ML_GetPads();
 	ML_SetNumberOfPads(1, 0);
 }
+
+TEST(power_button)
+{
+	bPowerOff = false;
+	_doPadPowerOff(2);
+	CHECK(bPowerOff);
+	bPowerOff = false;
+}

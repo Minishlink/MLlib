@@ -485,8 +485,7 @@ void _doPowerOff(void)
 //====================================================================
 void _doPadPowerOff(s32 chan)
 {
-	if(chan == WPAD_CHAN_0)
-		bPowerOff = true;
+	bPowerOff = true;
 }
 
 
