@@ -90,3 +90,16 @@ TEST(uncalibrated_stick)
 	CHECK(Guitar[0].Stick.Angle == 0 && Guitar[0].Stick.Magnitude == 0);
 	ML_EnableGuitar(0);
 }
+
+TEST(too_many_gamecube_pads)
+{
+	ML_SetNumberOfPads(1, 1);
+	ML_SetNumberOfPads(1, 5);
+	fakePads[0].held = PAD_BUTTON_A;
+	fakePads[1].held = PAD_BUTTON_A;
+	ML_GetPads();
+	CHECK(Pad[0].Held.A && !Pad[1].Held.A);
+	fakePads[0].held = 0;
+	ML_GetPads();
+	ML_SetNumberOfPads(1, 0);
+}

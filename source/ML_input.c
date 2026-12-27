@@ -32,7 +32,7 @@ void ML_GetPads()
 void ML_SetNumberOfPads(u8 wiimotesNumber, u8 gc_padsNumber)
 {
 	if(wiimotesNumber <= WPAD_MAX_WIIMOTES)	nb_wiimote = wiimotesNumber;
-	nb_pads_gc = gc_padsNumber;
+	if(gc_padsNumber <= 4)	nb_pads_gc = gc_padsNumber;
 }
 
 // ---------------
