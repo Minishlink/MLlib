@@ -2,8 +2,8 @@
 
 bool _asnd_enabled; // ASound enabled
 bool _aesnd_enabled; // AESound enabled
-bool bPowerOff;	// Poweroff flag.
-bool bReset;	// Reset flag.
+volatile bool bPowerOff;	// Poweroff flag.
+volatile bool bReset;	// Reset flag.
 bool _ttf_enabled; // Font system enabled
 bool _aa_enabled; // Anti-aliasing for textures enabled
 u32 _startTime;

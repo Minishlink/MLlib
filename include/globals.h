@@ -6,8 +6,8 @@
 #endif /* __cplusplus */
 
 extern bool _asnd_enabled; // Sound enabled
-extern bool bPowerOff;	// Poweroff flag.
-extern bool bReset;	// Reset flag.
+extern volatile bool bPowerOff;	// Poweroff flag.
+extern volatile bool bReset;	// Reset flag.
 extern bool _ttf_enabled; // Font system enabled
 extern bool _aa_enabled; // Anti-aliasing for textures enabled
 extern u32 _startTime; // time elapsed since Wii started at the beginning the the app
