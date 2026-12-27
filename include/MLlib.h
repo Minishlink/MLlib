@@ -39,7 +39,7 @@
 #include <wchar.h>
 
 // libpng ported to Wii by mavakadachi 
-#include <png/png.h>
+#include <libpng16/png.h>
 
 // FreeTypelib ported to Wii by Tantric
 #include <ft2build.h>

@@ -11,7 +11,7 @@ void ML_InitMOD(MODPlay *play)
 {	
 	if(!getAesnd())
 	{
-		AESND_Init(NULL);
+		AESND_Init();
 		setAesnd(TRUE);
 	}
 	MODPlay_Init(play);

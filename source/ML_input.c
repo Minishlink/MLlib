@@ -431,7 +431,7 @@ void ML_GetPadsGC()
 //====================================================================
 //	Reset callback function.
 //====================================================================
-void _doSystemReset(void)
+void _doSystemReset(u32 irq, void* ctx)
 {
 	bReset = true;
 }

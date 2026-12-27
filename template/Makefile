@@ -49,7 +49,7 @@ LDFLAGS	=	-g $(MACHDEP) -mrvl -Wl,-Map,$(notdir $@).map
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
-LIBS	:=	 -lMLlib -lpng -lz -lfreetype -lwiiuse -lbte -lasnd
+LIBS	:=	 -lMLlib -lfreetype -lbz2 -lpng -lz -lwiiuse -lbte -lasnd
 ifeq ($(strip $(USE_FAT)), TRUE)
 	LIBS	+= -lfat
 endif
@@ -65,7 +65,7 @@ LIBS	+= -logc -lm
 # list of directories containing libraries, this must be the top level containing
 # include and lib
 #---------------------------------------------------------------------------------
-LIBDIRS	:= $(MLPATH)
+LIBDIRS	:= $(MLPATH) $(PORTLIBS)
 
 #---------------------------------------------------------------------------------
 # no real need to edit anything past this point unless you need to add additional
@@ -109,6 +109,7 @@ export OFILES	:=	$(addsuffix .o,$(BINFILES)) \
 #---------------------------------------------------------------------------------
 export INCLUDE	:=	$(foreach dir,$(INCLUDES), -iquote $(CURDIR)/$(dir)) \
 					$(foreach dir,$(LIBDIRS),-I$(dir)/include) \
+					-I$(PORTLIBS_PATH)/ppc/include/freetype2 \
 					-I$(CURDIR)/$(BUILD) \
 					-I$(LIBOGC_INC)
 

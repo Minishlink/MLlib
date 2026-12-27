@@ -58,12 +58,14 @@ endif
 MLLIB		:= $(LIBDIR)/source
 
 #---------------------------------------------------------------------------------
-INCLUDES	:= -I$(BASEDIR)/include -I$(DEVKITPRO)/libogc/include
+INCLUDES	:= -I$(BASEDIR)/include -I$(DEVKITPRO)/libogc/include \
+			-I$(DEVKITPRO)/portlibs/ppc/include \
+			-I$(DEVKITPRO)/portlibs/ppc/include/freetype2
 
 MACHDEP		:= -DBIGENDIAN -DGEKKO -mcpu=750 -meabi -msdata=eabi -mhard-float -fmodulo-sched -ffunction-sections -fdata-sections
 
 ifeq ($(PLATFORM),wii)
-MACHDEP		+=	-DHW_RVL
+MACHDEP		+=	-mrvl -DHW_RVL
 endif
 
 #ifeq ($(PLATFORM),cube)
