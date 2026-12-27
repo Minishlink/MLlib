@@ -10,15 +10,13 @@ ifneq ($(filter docker-%,$(MAKECMDGOALS)),)
 
 DOCKER		?=	docker
 DOCKER_IMAGE	?=	mllib-devkitppc
-# devkitPro only published amd64 images back then
-DOCKER_PLATFORM	?=	linux/amd64
-DOCKER_RUN	:=	$(DOCKER) run --rm --platform $(DOCKER_PLATFORM) --user $(shell id -u):$(shell id -g) \
+DOCKER_RUN	:=	$(DOCKER) run --rm --user $(shell id -u):$(shell id -g) \
 			-v "$(CURDIR)":/mllib $(DOCKER_IMAGE)
 
 .PHONY: docker-image docker-lib docker-template docker-clean
 
 docker-image:
-	$(DOCKER) build --platform $(DOCKER_PLATFORM) -t $(DOCKER_IMAGE) - < Dockerfile
+	$(DOCKER) build -t $(DOCKER_IMAGE) - < Dockerfile
 
 docker-lib: docker-image
 	$(DOCKER_RUN) make
