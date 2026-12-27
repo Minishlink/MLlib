@@ -72,7 +72,7 @@ typedef struct {
 	int printed;
 } ML_TextInfo;
 
-#define EXPLODE_UINT8_TO_UINT32(x) (x << 24) | (x << 16) | (x << 8) | x
+#define EXPLODE_UINT8_TO_UINT32(x) (((x) << 24) | ((x) << 16) | ((x) << 8) | (x))
 
 #define FONT_NULL					0x0000 /*!< \brief There won't be any formatting or styling. */
 
@@ -92,7 +92,7 @@ typedef struct {
 #define FONT_UNDERLINE 				FONT_STYLE_UNDERLINE
 #define FONT_STRIKE 				FONT_STYLE_STRIKE
 
-#define FONT_DEFAULT				FONT_JUSTIFY_LEFT | FONT_ALIGN_TOP /*!< \brief This is the default value you should use generally. */
+#define FONT_DEFAULT				(FONT_JUSTIFY_LEFT | FONT_ALIGN_TOP) /*!< \brief This is the default value you should use generally. */
 
 /**
 * \fn void ML_InitFont()
