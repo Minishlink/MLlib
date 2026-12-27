@@ -625,23 +625,9 @@ uint16_t FreeTypeGX_getWidth(ML_Font *font, const wchar_t *text)
 
 uint16_t FreeTypeGX_getWidthEx(ML_Font *font, const wchar_t *text, int i)
 {
-	uint16_t strWidth = 0;
-	FT_Vector pairDelta;
-
 	ftgxCharData* glyphData = _findCharData(font, text[i]);
 
-	if(glyphData != NULL)
-	{
-		if(font->ftKerningEnabled && (i > 0))
-		{
-			FT_Get_Kerning(font->ftFace, glyphData->glyphIndex, glyphData->glyphIndex, FT_KERNING_DEFAULT, &pairDelta);
-			strWidth += pairDelta.x >> 6;
-		}
-
-		strWidth += glyphData->glyphAdvanceX;
-	}
-
-	return strWidth+1;
+	return (glyphData != NULL ? glyphData->glyphAdvanceX : 0) + 1;
 }
 
 uint16_t FreeTypeGX_getHeight(ML_Font *font, const wchar_t *text)
