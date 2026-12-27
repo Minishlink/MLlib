@@ -68,7 +68,7 @@ extern void ML_StopMOD(MODPlay *play);
 * \fn void ML_PauseMOD(MODPlay *play, bool pause)
 * \brief This function set to pause the playing mod.
 * @param play MOD's buffer
-* @param pause Set to 0 to set to pause and 1 to unset.
+* @param pause 1 to pause, 0 to continue.
 */
 extern void ML_PauseMOD(MODPlay *play, bool pause);
 
