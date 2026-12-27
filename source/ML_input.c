@@ -141,6 +141,12 @@ void ML_GetPadsWii()
 			Wiimote[i].GForce.Y = gforce.y;
 			Wiimote[i].GForce.Z = gforce.z;
 		}
+		else
+		{
+			Wii_WPad released = Wiimote[i].Held;
+			memset(&Wiimote[i], 0, sizeof(WPads));
+			Wiimote[i].Released = released;
+		}
 	}
 
 	if(_nunchuk_enabled) ML_GetNunchuk();
