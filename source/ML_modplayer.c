@@ -5,6 +5,24 @@
 * \brief This file contains mod player functions.
 */
 
+// The player keeps pointers into the file, and never frees it
+static char *_modFile = NULL;
+static MODPlay *_modFilePlayer = NULL;
+
+static void _freeMODFile()
+{
+	free(_modFile);
+	_modFile = NULL;
+	_modFilePlayer = NULL;
+}
+
+static bool _setMOD(MODPlay *play, const void *mod)
+{
+	if(MODPlay_SetMOD(play, mod) < 0) return FALSE;
+	if(play == _modFilePlayer) _freeMODFile();
+	return TRUE;
+}
+
 //---------------------------------------------
 
 void ML_InitMOD(MODPlay *play)
@@ -21,9 +39,7 @@ void ML_InitMOD(MODPlay *play)
 
 void ML_PlayMODFromBuffer(MODPlay *play, const u8 *mod)
 {
-	void *mod_buffer = (void *)mod;
-	MODPlay_SetMOD(play, mod_buffer);
-	MODPlay_Start(play);
+	if(_setMOD(play, mod)) MODPlay_Start(play);
 }
 
 //---------------------------------------------
@@ -38,15 +54,27 @@ void ML_PlayMODFromFile(MODPlay *play, const char *filename)
 	rewind (fp);
 	
 	char *buffer = (char *)malloc(size);
-	if(buffer ==  NULL) return;
+	if(buffer ==  NULL)
+	{
+		fclose (fp);
+		return;
+	}
 	
-	fread (buffer, 1, size, fp);
+	size_t read = fread (buffer, 1, size, fp);
 	fclose (fp);
 	
-	MODPlay_SetMOD(play, buffer);
-	MODPlay_Start(play);
+	if(read != size || MODPlay_SetMOD(play, buffer) < 0)
+	{
+		free(buffer);
+		return;
+	}
 	
-	free(buffer);
+	// Another player may still be reading the previous file
+	if(_modFilePlayer != NULL && _modFilePlayer != play) MODPlay_Stop(_modFilePlayer);
+	_freeMODFile();
+	_modFile = buffer;
+	_modFilePlayer = play;
+	MODPlay_Start(play);
 }
 
 //---------------------------------------------
@@ -61,7 +89,7 @@ bool ML_IsPlayingMOD()
 
 void ML_LoadMOD(MODPlay *play, const void *mod)
 {
-	MODPlay_SetMOD(play, mod);
+	_setMOD(play, mod);
 }
 
 //---------------------------------------------
