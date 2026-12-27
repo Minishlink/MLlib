@@ -52,6 +52,8 @@ void ML_QuitFont()
 
 void ML_DeleteFont(ML_Font *font)
 {
+	if(!font->ftFace) return; // not loaded
+
 	GX_DrawDone();
 	GX_Flush();
 	
@@ -63,6 +65,7 @@ void ML_DeleteFont(ML_Font *font)
 	}
 	
 	FT_Done_Face(font->ftFace);
+	font->ftFace = NULL;
 	free(font->fileData);
 	font->fileData = NULL;
 
@@ -87,11 +90,14 @@ bool _loadFont(ML_Font *font, const char *filename, const uint8_t* buffer, FT_Lo
 	}
 	font->fontData = NULL;
 	font->fileData = NULL;
+	font->ftFace = NULL;
 
 	font->ftPointSize = pointSize;
 
+	FT_Error error;
+
 	if(!fat) // from buffer
-		FT_New_Memory_Face(ftLibrary, (FT_Byte *)buffer, bufferSize, 0, &font->ftFace);
+		error = FT_New_Memory_Face(ftLibrary, (FT_Byte *)buffer, bufferSize, 0, &font->ftFace);
 	else // from file
 	{
 		FILE *fp = fopen(filename, "rb");
@@ -116,10 +122,18 @@ bool _loadFont(ML_Font *font, const char *filename, const uint8_t* buffer, FT_Lo
 			return 0;
 		}
 
-		FT_New_Memory_Face(ftLibrary, (FT_Byte *)ftBuffer, size, 0, &font->ftFace);
+		error = FT_New_Memory_Face(ftLibrary, (FT_Byte *)ftBuffer, size, 0, &font->ftFace);
 
 		// FreeType reads it as long as the face exists
 		font->fileData = (u8 *)ftBuffer;
+	}
+
+	if(error)
+	{
+		font->ftFace = NULL;
+		free(font->fileData);
+		font->fileData = NULL;
+		return false;
 	}
 
 	FT_Set_Pixel_Sizes(font->ftFace, 0, font->ftPointSize);

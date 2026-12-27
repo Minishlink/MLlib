@@ -22,3 +22,11 @@ TEST(font_from_file)
 	CHECK_PIXEL(108, 108, 0xFFFFFF);
 	ML_DeleteFont(&font);
 }
+
+TEST(font_invalid)
+{
+	static const u8 zeros[16];
+	ML_Font font;
+	CHECK(!ML_LoadFontFromBuffer(&font, zeros, sizeof zeros, 20));
+	ML_DeleteFont(&font);
+}
