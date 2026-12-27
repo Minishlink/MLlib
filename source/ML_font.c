@@ -344,16 +344,9 @@ ML_TextInfo ML_GetTextInfo(ML_Font* font, char* text, ...)
 	
 	uint16_t x = 0, y = 0;
 	uint16_t x_pos = x, y_pos = y, printed = 0;
-	uint16_t x_offset = 0, y_offset = 0;
 	uint16_t i = 0;
 	FT_Vector pairDelta;
 	ftgxCharData* prevData = NULL; // for kerning
-	
-	if(font->style & FONT_JUSTIFY_MASK)
-		x_offset = FreeTypeGX_getStyleOffsetWidth(FreeTypeGX_getWidth(font, wText), font->style);
-	
-	if(font->style & FONT_ALIGN_MASK)
-		y_offset = FreeTypeGX_getStyleOffsetHeight(font->ftAscender, font->ftDescender, font->style);
 	
 	while(wText[i])
 	{
