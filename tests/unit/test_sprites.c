@@ -153,3 +153,15 @@ TEST(text_limit)
 	CHECK_EQUAL(drawnCount, 1);
 	free(text);
 }
+
+TEST(resize)
+{
+	ML_Sprite sprite = textSprite();
+	ML_SetSpriteSize(&sprite, 40, 50);
+	CHECK_EQUAL(sprite.tileWidth, 8);
+
+	sprite.tiled = false;
+	ML_SetSpriteSize(&sprite, 40, 50);
+	CHECK_EQUAL(sprite.tileWidth, 40);
+	CHECK_EQUAL(sprite.tileHeight, 50);
+}

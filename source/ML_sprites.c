@@ -424,7 +424,16 @@ void ML_RotateSprite(ML_Sprite *sprite, float angle, u8 autoRotate)
 void ML_SetSpriteXY(ML_Sprite *sprite, int x, int y) { sprite->x = x; sprite->y = y; }
 void ML_SetSpriteX(ML_Sprite *sprite, int x) { sprite->x = x; }
 void ML_SetSpriteY(ML_Sprite *sprite, int y) { sprite->y = y; }
-void ML_SetSpriteSize(ML_Sprite *sprite, u16 width, u16 height) { sprite->width = width; sprite->height = height; }
+void ML_SetSpriteSize(ML_Sprite *sprite, u16 width, u16 height)
+{
+	sprite->width = width;
+	sprite->height = height;
+	if(!sprite->tiled)
+	{
+		sprite->tileWidth = width;
+		sprite->tileHeight = height;
+	}
+}
 void ML_SetSpriteScale(ML_Sprite *sprite, float scaleX, float scaleY) { sprite->scaleX = scaleX; sprite->scaleY = scaleY; }
 void ML_SetSpriteVelocity(ML_Sprite *sprite, int dx, int dy) { sprite->dx = dx; sprite->dy = dy; }
 void ML_SetSpriteAlpha(ML_Sprite *sprite, u8 alpha) { sprite->alpha = alpha; }
