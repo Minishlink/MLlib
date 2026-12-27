@@ -82,9 +82,6 @@ bool read_png_gx_file(char* file_name, ML_Image *image)
 		return 0;
 	}
 
-	number_of_passes = png_set_interlace_handling(png_ptr);
-	png_read_update_info(png_ptr, info_ptr);
-
 	// Read File
 	if(setjmp(png_jmpbuf(png_ptr))){
 		png_destroy_read_struct(&png_ptr, &info_ptr, (png_infopp)NULL);
@@ -93,6 +90,7 @@ bool read_png_gx_file(char* file_name, ML_Image *image)
 	}
 
 	// Some helper functions to allow more pngs
+	// They all have to be requested before png_read_update_info
 	if(color_type == PNG_COLOR_TYPE_PALETTE)
 		png_set_palette_to_rgb(png_ptr);
 	if(color_type == PNG_COLOR_TYPE_GRAY && bit_depth < 8)
@@ -100,8 +98,12 @@ bool read_png_gx_file(char* file_name, ML_Image *image)
 	if(png_get_valid(png_ptr, info_ptr, PNG_INFO_tRNS))
 		png_set_tRNS_to_alpha(png_ptr);
 
-	if(color_type == PNG_COLOR_TYPE_RGBA) // Swap RGBA to ARGB
-		png_set_swap_alpha(png_ptr);
+	png_set_swap_alpha(png_ptr); // Swap RGBA to ARGB, no effect without alpha
+
+	number_of_passes = png_set_interlace_handling(png_ptr);
+	png_read_update_info(png_ptr, info_ptr);
+	// The transformations may have changed the color type
+	color_type = png_get_color_type(png_ptr, info_ptr);
 
 	row_pointers = (png_bytep*) malloc(sizeof(png_bytep) * image->height);
 	if(!row_pointers){
@@ -237,9 +239,6 @@ bool read_png_gx_file_buffer(const u8* file_name, ML_Image *image)
 		return 0;
 	}
 
-	number_of_passes = png_set_interlace_handling(png_ptr);
-	png_read_update_info(png_ptr, info_ptr);
-
 	// Read File
 	if(setjmp(png_jmpbuf(png_ptr))){
 		png_destroy_read_struct(&png_ptr, &info_ptr, (png_infopp)NULL);
@@ -247,6 +246,7 @@ bool read_png_gx_file_buffer(const u8* file_name, ML_Image *image)
 	}
 
 	// Some helper functions to allow more pngs
+	// They all have to be requested before png_read_update_info
 	if(color_type == PNG_COLOR_TYPE_PALETTE)
 		png_set_palette_to_rgb(png_ptr);
 	if(color_type == PNG_COLOR_TYPE_GRAY && bit_depth < 8)
@@ -254,8 +254,12 @@ bool read_png_gx_file_buffer(const u8* file_name, ML_Image *image)
 	if(png_get_valid(png_ptr, info_ptr, PNG_INFO_tRNS))
 		png_set_tRNS_to_alpha(png_ptr);
 
-	if(color_type == PNG_COLOR_TYPE_RGBA) // Swap RGBA to ARGB
-		png_set_swap_alpha(png_ptr);
+	png_set_swap_alpha(png_ptr); // Swap RGBA to ARGB, no effect without alpha
+
+	number_of_passes = png_set_interlace_handling(png_ptr);
+	png_read_update_info(png_ptr, info_ptr);
+	// The transformations may have changed the color type
+	color_type = png_get_color_type(png_ptr, info_ptr);
 
 	row_pointers = (png_bytep*) malloc(sizeof(png_bytep) * image->height);
 	if(!row_pointers){
