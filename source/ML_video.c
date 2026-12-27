@@ -104,6 +104,7 @@ bool _loadImage(ML_Image *image, ML_Sprite *sprite, ML_Background *background, c
 
 void ML_DrawTexture(GXTexObj *texObj, u8 *data,  int x, int y, u16 width, u16 height, float angle, float scaleX, float scaleY, u8 alpha)
 {
+	GX_InitTexObj(texObj, data, width, height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
 	_drawImage(texObj, data, x, y, width, height, scaleX, scaleY, angle, alpha, 0, 0, 0, 0, 0, 0);
 }
 
@@ -394,7 +395,11 @@ void _drawImage(GXTexObj *texObj, u8 *data, int x, int y, u16 _width, u16 _heigh
 	f32 width, height;
 	f32 s1 = 0, s2 = 1, t1 = 0, t2 = 1, tmp;
 	
-	GX_InitTexObj(texObj, data, _width, _height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);	
+	// Not _width and _height, which change with ML_SetSpriteSize
+	u16 textureWidth = GX_GetTexObjWidth(texObj);
+	u16 textureHeight = GX_GetTexObjHeight(texObj);
+	
+	GX_InitTexObj(texObj, data, textureWidth, textureHeight, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);	
 	if(!getAA())
 		GX_InitTexObjLOD(texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, 0, 0, GX_ANISO_1);
 	
@@ -410,15 +415,15 @@ void _drawImage(GXTexObj *texObj, u8 *data, int x, int y, u16 _width, u16 _heigh
 	
 	if(tiled)
 	{
-		u16 nbTileW = _width/tileWidth;
-		u16 nbTileH = _height/tileHeight;
+		u16 nbTileW = textureWidth/tileWidth;
+		u16 nbTileH = textureHeight/tileHeight;
 	
 		// Frame Correction by spiffen
 		f32 FRAME_CORR = 0.001f;
-		s1 = (((frame%nbTileW))/(f32)nbTileW)+(FRAME_CORR/_width);
-		s2 = (((frame%nbTileW)+1)/(f32)nbTileW)-(FRAME_CORR/_width);
-		t1 = (((int)(frame/nbTileW))/(f32)nbTileH)+(FRAME_CORR/_height);
-		t2 = (((int)(frame/nbTileW)+1)/(f32)nbTileH)-(FRAME_CORR/_height);
+		s1 = (((frame%nbTileW))/(f32)nbTileW)+(FRAME_CORR/textureWidth);
+		s2 = (((frame%nbTileW)+1)/(f32)nbTileW)-(FRAME_CORR/textureWidth);
+		t1 = (((int)(frame/nbTileW))/(f32)nbTileH)+(FRAME_CORR/textureHeight);
+		t2 = (((int)(frame/nbTileW)+1)/(f32)nbTileH)-(FRAME_CORR/textureHeight);
 		
 		width = tileWidth*0.5f;
 		height = tileHeight*0.5f;
