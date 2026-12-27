@@ -297,7 +297,12 @@ u16 ML_DrawText(ML_Font *font, int x, int y, char *text, ...)
 				x_pos += glyphData->glyphAdvanceX;
 				
 				if(font->style & FONT_STYLE_MASK)
+				{
+					GXColor color = font->color;
+					font->color = colorTemp;
 					FreeTypeGX_drawTextFeature(font, x_pos - glyphData->glyphAdvanceX, y_pos - y_offset, FreeTypeGX_getWidthEx(font, wText, i), font->style);
+					font->color = color;
+				}
 				
 				printed++;
 			}

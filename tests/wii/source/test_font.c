@@ -64,3 +64,14 @@ TEST(font_centered_control_code)
 	CHECK_PIXEL(180, 108, 0);
 	ML_DeleteFont(&font);
 }
+
+TEST(font_underline_color)
+{
+	ML_Font font;
+	CHECK(ML_LoadFontFromBuffer(&font, font_ttf, font_ttf_size, 40));
+	font.style = FONT_JUSTIFY_LEFT | FONT_ALIGN_TOP | FONT_UNDERLINE;
+	ML_DrawText(&font, 100, 100, "#c1A");
+	// The baseline is at y = 132
+	CHECK_PIXEL(116, 133, 0xFF0000);
+	ML_DeleteFont(&font);
+}
