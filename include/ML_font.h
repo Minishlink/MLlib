@@ -153,7 +153,7 @@ extern u16 ML_DrawText(ML_Font *font, int x, int y, char *text, ...);
 */
 extern ML_TextInfo ML_GetTextInfo(ML_Font* font, char* text, ...);
 
-inline bool _loadFont(ML_Font *font, const char *filename, const uint8_t* buffer, FT_Long bufferSize, FT_UInt pointSize, bool fat);
+bool _loadFont(ML_Font *font, const char *filename, const uint8_t* buffer, FT_Long bufferSize, FT_UInt pointSize, bool fat);
 
 bool FreeTypeGX_cacheGlyphData(ML_Font *font, wchar_t charCode);
 uint16_t FreeTypeGX_cacheGlyphDataComplete(ML_Font *font);

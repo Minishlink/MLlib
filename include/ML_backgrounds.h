@@ -10,7 +10,7 @@
    extern "C" {
 #endif /* __cplusplus */
 
-inline void _initBackground(ML_Background *background);
+void _initBackground(ML_Background *background);
 
 /**
 * \fn void ML_DrawBackground(ML_Background *background)

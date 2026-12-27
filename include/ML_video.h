@@ -153,7 +153,7 @@ extern bool ML_LoadBackgroundFromBuffer(ML_Image *image, ML_Background *backgrou
 */
 extern bool ML_LoadBackgroundFromFile(ML_Image *image, ML_Background *background, char *filename, int x, int y);
 
-inline bool _loadImage(ML_Image *image, ML_Sprite *sprite, ML_Background *background, char *filename, const u8 *buffer, int x, int y, bool fat);
+bool _loadImage(ML_Image *image, ML_Sprite *sprite, ML_Background *background, char *filename, const u8 *buffer, int x, int y, bool fat);
 
 /**
 * \fn void ML_DrawTexture(GXTexObj *texObj, u8 *data, int x, int y, u16 width, u16 height, float angle, float scaleX, float scaleY, u8 alpha)

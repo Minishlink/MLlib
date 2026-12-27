@@ -10,7 +10,7 @@
    extern "C" {
 #endif /* __cplusplus */
 
-inline void _initSprite(ML_Sprite *sprite);
+void _initSprite(ML_Sprite *sprite);
 
 /**
 * \fn void ML_DrawSprite(ML_Sprite *sprite)
@@ -80,7 +80,7 @@ extern void ML_DrawSpriteText(ML_Sprite *sprite, int x, int y, const char *text,
 * @param text Text
 * @param limit Limit of characters
 */
-extern inline void ML_DrawSpriteTextLimit(ML_Sprite *sprite, int x, int y, char *text, u8 limit);
+extern void ML_DrawSpriteTextLimit(ML_Sprite *sprite, int x, int y, char *text, u8 limit);
 
 /**
 * \fn void ML_DrawSpriteTextBox(ML_Sprite *sprite, int x, int y, int x2, int y2, const char *text, ...)

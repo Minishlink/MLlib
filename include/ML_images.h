@@ -10,7 +10,7 @@
    extern "C" {
 #endif /* __cplusplus */
 
-inline void _initImage(ML_Image *image);
+void _initImage(ML_Image *image);
 
 /**
 * \fn void ML_CloneImage(ML_Image *image1, ML_Image *image2)
