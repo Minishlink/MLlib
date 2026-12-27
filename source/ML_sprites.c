@@ -458,7 +458,7 @@ void ML_SetSpriteX(ML_Sprite *sprite, int x) { sprite->x = x; }
 void ML_SetSpriteY(ML_Sprite *sprite, int y) { sprite->y = y; }
 void ML_SetSpriteSize(ML_Sprite *sprite, u16 width, u16 height) { sprite->width = width; sprite->height = height; }
 void ML_SetSpriteScale(ML_Sprite *sprite, float scaleX, float scaleY) { sprite->scaleX = scaleX; sprite->scaleY = scaleY; }
-void ML_SetSpriteVelocity(ML_Sprite *sprite, int dx, int dy) { sprite->x = dx; sprite->dy = dy; }
+void ML_SetSpriteVelocity(ML_Sprite *sprite, int dx, int dy) { sprite->dx = dx; sprite->dy = dy; }
 void ML_SetSpriteAlpha(ML_Sprite *sprite, u8 alpha) { sprite->alpha = alpha; }
 void ML_FlipSpriteX(ML_Sprite *sprite, bool flipX) { sprite->flipX = flipX; }
 void ML_FlipSpriteY(ML_Sprite *sprite, bool flipY) { sprite->flipY = flipY; }
