@@ -19,7 +19,8 @@ static void readBuffer(png_structp png, png_bytep data, png_size_t length)
 	reader->buffer += length;
 }
 
-// Rows of ARGB pixels, or RGB without alpha, to blocks of 4x4: first alpha and red, then green and blue
+// Rows of ARGB pixels, or RGB without alpha, to blocks of 4x4: first alpha and red, then green and blue.
+// Blocks on the edges repeat the last pixels if the size isn't a multiple of 4
 static void convertRows(png_bytep *rows, bool hasAlpha, ML_Image *image)
 {
 	u32 x, y, i;
@@ -31,7 +32,9 @@ static void convertRows(png_bytep *rows, bool hasAlpha, ML_Image *image)
 		{
 			for(i = 0; i < 16; i++)
 			{
-				u8 *s = &rows[y + i/4][(x + i%4) * (hasAlpha ? 4 : 3)];
+				u32 column = x + i%4 < image->width ? x + i%4 : image->width - 1;
+				u32 row = y + i/4 < image->height ? y + i/4 : image->height - 1;
+				u8 *s = &rows[row][column * (hasAlpha ? 4 : 3)];
 				d[i*2] = hasAlpha ? *s++ : 0xff;
 				d[i*2 + 1] = s[0];
 				d[i*2 + 32] = s[1];
@@ -59,9 +62,10 @@ static bool readImage(PngReader *reader, FILE *fp, ML_Image *image)
 	
 	png_read_info(reader->png, reader->info);
 	
+	// The biggest texture of the GPU
+	if(png_get_image_width(reader->png, reader->info) > 1024 || png_get_image_height(reader->png, reader->info) > 1024) return 0;
 	image->width = png_get_image_width(reader->png, reader->info);
 	image->height = png_get_image_height(reader->png, reader->info);
-	if(image->width % 4 != 0 || image->height % 4 != 0) return 0;
 	
 	// They all have to be requested before png_read_update_info
 	color_type = png_get_color_type(reader->png, reader->info);
@@ -89,11 +93,11 @@ static bool readImage(PngReader *reader, FILE *fp, ML_Image *image)
 	png_read_image(reader->png, reader->rows);
 	
 	free(image->data);
-	image->data = memalign(32, image->width * image->height * 4);
+	image->data = memalign(32, _imageDataSize(image));
 	if(!image->data) return 0;
 	
 	convertRows(reader->rows, color_type & PNG_COLOR_MASK_ALPHA, image);
-	DCFlushRange(image->data, image->width * image->height * 4);
+	DCFlushRange(image->data, _imageDataSize(image));
 	return 1;
 }
 

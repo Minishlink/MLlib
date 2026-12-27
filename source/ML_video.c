@@ -76,7 +76,7 @@ bool _loadImage(ML_Image *image, ML_Sprite *sprite, ML_Background *background, c
 	
 	if(!ok) return 0;
 	
-	DCFlushRange(image->data, image->width * image->height * 4);
+	DCFlushRange(image->data, _imageDataSize(image));
 	
 	GX_InitTexObj(&image->texObj, image->data, image->width, image->height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);	
 	if(!getAA())
@@ -256,7 +256,7 @@ void ML_SplashScreen()
 	if(!ok)
 		return;
 	
-	DCFlushRange(image.data, image.width * image.height * 4);
+	DCFlushRange(image.data, _imageDataSize(&image));
 	
 	GX_InitTexObj(&image.texObj, image.data, image.width, image.height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
 	if(!getAA())

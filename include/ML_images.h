@@ -11,6 +11,7 @@
 #endif /* __cplusplus */
 
 void _initImage(ML_Image *image);
+u32 _imageDataSize(const ML_Image *image);
 
 /**
 * \fn void ML_CloneImage(ML_Image *image1, ML_Image *image2)

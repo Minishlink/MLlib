@@ -12,6 +12,17 @@ void _initImage(ML_Image *image)
 	image->data = NULL;
 }
 
+// Textures are made of whole blocks of 4x4 pixels, of 64 bytes each
+u32 _imageDataSize(const ML_Image *image)
+{
+	return ((image->width + 3) / 4) * ((image->height + 3) / 4) * 64;
+}
+
+static u32 pixelOffset(const ML_Image *image, int x, int y)
+{
+	return ((y >> 2) * ((image->width + 3) / 4) + (x >> 2)) * 64 + ((y%4 << 2) + x%4) * 2; // Equation found by NoNameNo ;)
+}
+
 void ML_CloneImage(ML_Image *image1, ML_Image *image2)
 {
 	*image2 = *image1;
@@ -28,7 +39,7 @@ void ML_DeleteImage(ML_Image *image)
 
 void ML_FlushImage(ML_Image *image)
 {
-	DCFlushRange(image->data, image->width * image->height * 4);
+	DCFlushRange(image->data, _imageDataSize(image));
 	GX_InitTexObj(&image->texObj, image->data, image->width, image->height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);	
 	if(!getAA())
 		GX_InitTexObjLOD(&image->texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, 0, 0, GX_ANISO_1);
@@ -40,9 +51,7 @@ void ML_FlushImage(ML_Image *image)
 void ML_SetPixelColor(ML_Image *image, int x, int y, u32 color) 
 {
 	u8 *truc = (u8*)image->data;
-	u32 offset;
-
-	offset = (((y >> 2)<<4)*image->width) + ((x >> 2)<<6) + (((y%4 << 2) + x%4 ) <<1); // Fuckin equation found by NoNameNo ;)
+	u32 offset = pixelOffset(image, x, y);
 
 	*(truc+offset)=(color) & 0xFF;
 	*(truc+offset+1)=(color>>24) & 0xFF;
@@ -56,16 +65,14 @@ u32 ML_GetPixelColor(ML_Image *image, int x, int y)
 {
 	u8 *truc = (u8*)image->data;
 	u8 r, g, b, a;
-	u32 offset;
-
-	offset = (((y >> 2)<<4)*image->width) + ((x >> 2)<<6) + (((y%4 << 2) + x%4 ) << 1); // Fuckin equation found by NoNameNo ;)
+	u32 offset = pixelOffset(image, x, y);
 
 	a=*(truc+offset);
 	r=*(truc+offset+1);
 	g=*(truc+offset+32);
 	b=*(truc+offset+33);
 
-	return((r<<24) | (g<<16) | (b<<8) | a);
+	return(((u32)r<<24) | (g<<16) | (b<<8) | a);
 }
 
 void ML_InvertImageColors(ML_Image *image)
