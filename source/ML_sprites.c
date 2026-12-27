@@ -182,11 +182,7 @@ void ML_CloneSprite(ML_Sprite *sprite1, ML_Sprite *sprite2)
 
 bool ML_IsSpriteVisible(ML_Sprite *sprite)
 {
- 	if(!sprite->visible || sprite->alpha == 0 || sprite->scaleX == 0 || sprite->scaleY == 0 || sprite->width == 0 || sprite->height == 0)
- 		sprite->visible = 0;
- 	else sprite->visible = 1;
- 	
- 	return sprite->visible;
+	return sprite->visible && sprite->alpha != 0 && sprite->scaleX != 0 && sprite->scaleY != 0 && sprite->width != 0 && sprite->height != 0;
 }
 
 void ML_AnimateSprite(ML_Sprite *sprite, bool enabled, u8 waitForXRefreshBetweenFrames)
