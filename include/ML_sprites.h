@@ -184,8 +184,7 @@ extern bool ML_IsWiimoteInSprite(u8 wpad, const ML_Sprite *sprite);
 * \brief Prefer not to use this because it's slower. \n
 This function checks if the Wiimote pointer is in the sprite. \n
 It's a pixel-detection. 
-* \warning Make sure that your sprite is not rotated ! \n
-Don't use with tiled sprites.
+* \warning Make sure that your sprite is not rotated !
 * @param wpad Wiimote number
 * @param sprite Sprite
 * @return 1 if it's in the sprite, 0 else.
@@ -209,8 +208,7 @@ extern bool ML_IsCollision(const ML_Sprite *sprite, const ML_Sprite *sprite2);
 This function checks if there is a collision between two sprites. \n
 It's a pixel-detection. 
 * \warning Don't use it if your sprite is a cursor. (use ML_IsWiimoteInSprite() instead) \n
-Also make sure that your sprite is not rotated ! \n
-Don't use with tiled sprites.
+Also make sure that your sprite is not rotated !
 * @param sprite 1st Sprite
 * @param sprite2 2nd Sprite
 * @return 1 if there is collision, 0 else.

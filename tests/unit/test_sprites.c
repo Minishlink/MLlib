@@ -34,3 +34,70 @@ TEST(velocity)
 	CHECK_EQUAL(sprite.dy, 4);
 	CHECK_EQUAL(sprite.x, 0);
 }
+
+static u8 data[16*16*4] __attribute__((aligned(32)));
+static ML_Image pixels;
+
+// Fully transparent image with a single opaque pixel
+static ML_Sprite pixelSprite(int x, int y)
+{
+	pixels.data = data;
+	pixels.width = 16;
+	pixels.height = 16;
+	memset(data, 0, sizeof data);
+	ML_SetPixelColor(&pixels, x, y, 0xFFFFFFFF);
+
+	ML_Sprite sprite;
+	_initSprite(&sprite);
+	sprite.image = &pixels;
+	sprite.width = sprite.height = sprite.tileWidth = sprite.tileHeight = 16;
+	return sprite;
+}
+
+static bool pointed(const ML_Sprite *sprite, int x, int y)
+{
+	fakeWiimotes[0].ir.x = x;
+	fakeWiimotes[0].ir.y = y;
+	Wiimote[0].IR.X = x;
+	Wiimote[0].IR.Y = y;
+	return ML_IsWiimoteInSpriteEx(0, sprite);
+}
+
+TEST(pixel_detection_with_scale)
+{
+	ML_Sprite sprite = pixelSprite(10, 6);
+	sprite.scaleX = sprite.scaleY = 2;
+	CHECK(pointed(&sprite, 21, 13));
+	CHECK(!pointed(&sprite, 10, 6));
+	CHECK(!pointed(&sprite, 32, 13));
+
+	ML_Sprite other = sprite;
+	other.x = 1;
+	CHECK(ML_IsCollisionEx(&sprite, &sprite));
+	CHECK(ML_IsCollisionEx(&sprite, &other));
+	other.x = 2;
+	CHECK(!ML_IsCollisionEx(&sprite, &other));
+}
+
+TEST(pixel_detection_with_a_tile)
+{
+	ML_Sprite sprite = pixelSprite(11, 2);
+	sprite.tiled = true;
+	sprite.tileWidth = sprite.tileHeight = 8;
+	CHECK(!pointed(&sprite, 3, 2));
+	sprite.currentFrame = 1;
+	CHECK(pointed(&sprite, 3, 2));
+	CHECK(ML_IsCollisionEx(&sprite, &sprite));
+}
+
+TEST(pixel_detection_with_flip)
+{
+	ML_Sprite sprite = pixelSprite(2, 3);
+	sprite.flipX = sprite.flipY = true;
+	CHECK(pointed(&sprite, 13, 12));
+	CHECK(!pointed(&sprite, 2, 3));
+
+	ML_Sprite other = sprite;
+	other.flipX = other.flipY = false;
+	CHECK(!ML_IsCollisionEx(&sprite, &other));
+}

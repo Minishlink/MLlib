@@ -248,48 +248,52 @@ bool ML_IsWiimoteInSprite(u8 wpad, const ML_Sprite *sprite)
 	else return true;
 }
 
+// Alpha of the pixel drawn at (x, y) from the top left corner of the sprite
+static u8 spriteAlphaAt(const ML_Sprite *sprite, int x, int y)
+{
+	int width = sprite->tiled ? sprite->tileWidth : sprite->width;
+	int height = sprite->tiled ? sprite->tileHeight : sprite->height;
+	int imageX = x / sprite->scaleX;
+	int imageY = y / sprite->scaleY;
+	
+	if(imageX >= width) imageX = width-1;
+	if(imageY >= height) imageY = height-1;
+	if(sprite->flipX) imageX = width-1 - imageX;
+	if(sprite->flipY) imageY = height-1 - imageY;
+	
+	if(sprite->tiled)
+	{
+		int columns = sprite->image->width / sprite->tileWidth;
+		imageX += (sprite->currentFrame % columns) * sprite->tileWidth;
+		imageY += (sprite->currentFrame / columns) * sprite->tileHeight;
+	}
+	else
+	{
+		imageX = imageX * sprite->image->width / width;
+		imageY = imageY * sprite->image->height / height;
+	}
+	
+	if(imageX >= sprite->image->width) imageX = sprite->image->width-1;
+	if(imageY >= sprite->image->height) imageY = sprite->image->height-1;
+	
+	return ML_GetPixelColor(sprite->image, imageX, imageY) & 0xFF;
+}
+
 bool ML_IsWiimoteInSpriteEx(u8 wpad, const ML_Sprite *sprite)
 {
 	int sp1_left = Wiimote[wpad].IR.X;
-	int sp1_right = Wiimote[wpad].IR.X;
 	int sp1_up = Wiimote[wpad].IR.Y;
-	int sp1_down = Wiimote[wpad].IR.Y;
 	
 	int sp2_left = sprite->x;
 	int sp2_right = sprite->x + sprite->tileWidth*sprite->scaleX;
 	int sp2_up = sprite->y;
 	int sp2_down = sprite->y + sprite->tileHeight*sprite->scaleY;
 	
-	if(sp1_left > sp2_right ||
-       sp1_right < sp2_left ||
-       sp1_up > sp2_down ||
-       sp1_down < sp2_up)
-       return false;
-    else
-    {
-    	int rect_left, rect_up, posX_spr2 = 0, posY_spr2 = 0;
-		
-		if(sp1_up < sp2_up)
-			rect_up = sp2_up;
-		else rect_up = sp1_up;
-
-		if(sp1_left < sp2_left)
-			rect_left = sp2_left;
-		else rect_left = sp1_left;
-		
-		posX_spr2 = abs(sp2_left - rect_left);
-		posY_spr2 = abs(sp2_up - rect_up);
-
-		// Exploration des pixels dans le rectangle commun		
-		u32 offset = (((posY_spr2 >> 2)<<4)*(sprite->width)) + ((posX_spr2 >> 2)<<6) + (((posY_spr2%4 << 2) + posX_spr2%4 ) << 1); 
-		u8 a = *(sprite->image->data+offset);
-		
-		// Teste si le pixel n'est pas transparent
-		if(a != 0x00)
-			return true;
-		
+	if(sp1_left < sp2_left || sp1_left >= sp2_right ||
+	   sp1_up < sp2_up || sp1_up >= sp2_down)
 		return false;
-	}
+	
+	return spriteAlphaAt(sprite, sp1_left - sp2_left, sp1_up - sp2_up) != 0;
 }
 
 bool ML_IsCollision(const ML_Sprite *sprite, const ML_Sprite *sprite2)
@@ -343,30 +347,14 @@ bool ML_IsCollisionEx(const ML_Sprite *sprite, const ML_Sprite *sprite2)
 		int rect_width = rect_right - rect_left;
 		int rect_height = rect_down - rect_up;
 
-		// Position dans le premier sprite
-		int posX_spr1 = abs(sp1_left - rect_left);
-		int posY_spr1 = abs(sp1_up - rect_up);
-
-		// Position dans le deuxième sprite
-		int posX_spr2 = abs(sp2_left - rect_left);
-		int posY_spr2 = abs(sp2_up - rect_up);
-
 		// Exploration des pixels dans le rectangle commun
-		u32 offset;
-		u8 a1, a2;
-		
 		for(x = 0; x < rect_width; x++)
 		{
 			for(y = 0; y < rect_height; y++)
 			{
-				offset = ((((y + posY_spr1) >> 2)<<4)*sprite->tileWidth) + (((x+posX_spr1) >> 2)<<6) + ((((y+posY_spr1)%4 << 2) + (x+posX_spr1)%4 ) << 1); 
-				a1 = *(sprite->image->data+offset);
-				
-				offset = ((((y + posY_spr2) >> 2)<<4)*sprite2->tileWidth) + (((x+posX_spr2) >> 2)<<6) + ((((y+posY_spr2)%4 << 2) + (x+posX_spr2)%4 ) << 1); 
-				a2 = *(sprite2->image->data+offset);
-				
 				// Teste si les deux pixels ne sont pas transparents
-				if(a1 != 0x00 && a2 != 0x00)
+				if(spriteAlphaAt(sprite, rect_left - sp1_left + x, rect_up - sp1_up + y) != 0 &&
+				   spriteAlphaAt(sprite2, rect_left - sp2_left + x, rect_up - sp2_up + y) != 0)
 					return true;
 			}
 		}
