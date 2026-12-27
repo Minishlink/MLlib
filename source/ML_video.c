@@ -147,9 +147,9 @@ void ML_DrawCircle(int x, int y, int radius, u32 rgba, bool filled)
 {
 	int i;
     u32 a;
-    f32 ra, G_DTOR = M_DTOR * 10, x1[36], y1[36];
+    f32 ra, G_DTOR = M_DTOR * 10, x1[37], y1[37];
 
-    for(a = 0; a < 36; a++)
+    for(a = 0; a < 37; a++)
     {
         ra = a * G_DTOR;
 
@@ -157,9 +157,9 @@ void ML_DrawCircle(int x, int y, int radius, u32 rgba, bool filled)
         y1[a] = sin(ra) * radius + y;
     }
 	
-	if(filled) GX_Begin(GX_TRIANGLEFAN, GX_VTXFMT0, 36);
-	else GX_Begin(GX_LINESTRIP, GX_VTXFMT0, 36);
-	for(i = 0; i < 36; i++) 
+	if(filled) GX_Begin(GX_TRIANGLEFAN, GX_VTXFMT0, 37);
+	else GX_Begin(GX_LINESTRIP, GX_VTXFMT0, 37);
+	for(i = 0; i < 37; i++) 
 	{
 		GX_Position3f32(x1[i], y1[i], 0.0f);
 		GX_Color1u32(rgba);
