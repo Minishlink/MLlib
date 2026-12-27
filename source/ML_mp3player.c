@@ -16,14 +16,29 @@ static void _freeMP3File()
 
 //---------------------------------------------
 
+static void _stopMP3()
+{
+	ML_StopMP3();
+	ASND_Pause(1);
+	ASND_End();
+	setAsnd(FALSE);
+	_stopMP3System = NULL;
+}
+
+//---------------------------------------------
+
 void ML_InitMP3()
 {
+	if(_stopMODSystem != NULL) _stopMODSystem();
+	
 	if(!getAsnd())
 	{
 		ASND_Init();
 		setAsnd(TRUE);
 	}
 	MP3Player_Init();
+	ASND_Pause(0); // MP3Player_Init only does it the first time
+	_stopMP3System = _stopMP3;
 }
 
 //---------------------------------------------

@@ -7,6 +7,8 @@ volatile bool bReset;	// Reset flag.
 bool _ttf_enabled; // Font system enabled
 bool _aa_enabled; // Anti-aliasing for textures enabled
 u32 _startTime;
+void (*_stopMP3System)(void) = NULL;
+void (*_stopMODSystem)(void) = NULL;
 
 void setAsnd(bool value)
 {

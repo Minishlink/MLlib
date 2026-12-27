@@ -27,14 +27,28 @@ static bool _setMOD(MODPlay *play, const void *mod)
 
 //---------------------------------------------
 
+static void _stopMOD()
+{
+	if(_lastMOD != NULL) ML_StopMOD(_lastMOD);
+	AESND_Reset();
+	_freeMODFile();
+	setAesnd(FALSE);
+	_stopMODSystem = NULL;
+}
+
+//---------------------------------------------
+
 void ML_InitMOD(MODPlay *play)
 {	
+	if(_stopMP3System != NULL) _stopMP3System();
+	
 	if(!getAesnd())
 	{
 		AESND_Init();
 		setAesnd(TRUE);
 	}
 	MODPlay_Init(play);
+	_stopMODSystem = _stopMOD;
 }
 
 //---------------------------------------------

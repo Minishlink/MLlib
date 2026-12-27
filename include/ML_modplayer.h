@@ -13,6 +13,8 @@
 /**
 * \fn void ML_InitMOD(MODPlay *play)
 * \brief This function inits the mod's buffer.
+*
+* MP3 and MOD can't play together: this stops the MP3 player. Call ML_InitMP3 again to use it.
 * @param *play MOD's buffer
 */
 extern void ML_InitMOD(MODPlay *play);

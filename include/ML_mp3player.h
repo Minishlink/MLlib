@@ -13,6 +13,8 @@
 /**
 * \fn extern void ML_InitMP3()
 * \brief This function inits the MP3 player.
+*
+* MP3 and MOD can't play together: this stops the MOD player. Call ML_InitMOD again to use it.
 */
 extern void ML_InitMP3();
 

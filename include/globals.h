@@ -11,6 +11,8 @@ extern volatile bool bReset;	// Reset flag.
 extern bool _ttf_enabled; // Font system enabled
 extern bool _aa_enabled; // Anti-aliasing for textures enabled
 extern u32 _startTime; // time elapsed since Wii started at the beginning the the app
+extern void (*_stopMP3System)(void); // Set by ML_InitMP3
+extern void (*_stopMODSystem)(void); // Set by ML_InitMOD
 
 extern void setAsnd(bool value);
 extern bool getAsnd();
