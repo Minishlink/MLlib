@@ -13,7 +13,7 @@ DOCKER_IMAGE	?=	mllib-devkitppc
 DOCKER_RUN	:=	$(DOCKER) run --rm --user $(shell id -u):$(shell id -g) \
 			-v "$(CURDIR)":/mllib $(DOCKER_IMAGE)
 
-.PHONY: docker-image docker-lib docker-template docker-clean
+.PHONY: docker-image docker-lib docker-template docker-tests docker-clean
 
 docker-image:
 	$(DOCKER) build -t $(DOCKER_IMAGE) - < Dockerfile
@@ -24,6 +24,10 @@ docker-lib: docker-image
 # the template links against the installed library, so install it first
 docker-template: docker-image
 	$(DOCKER_RUN) sh -c 'make && make install && make -C template MLPATH=$$DEVKITPRO/MLlib'
+
+# see tests/Makefile
+docker-tests: docker-image
+	$(DOCKER_RUN) sh -c 'make && make install && make -C tests/wii MLPATH=$$DEVKITPRO/MLlib'
 
 docker-clean: docker-image
 	$(DOCKER_RUN) sh -c 'make clean && make -C template clean MLPATH=$$DEVKITPRO/MLlib'

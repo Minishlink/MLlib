@@ -1,7 +1,9 @@
 deps/
 lib/
-wii/
+/wii/
 template/build/
+tests/build/
+tests/wii/build/
 *.elf
 *.dol
 *.map
