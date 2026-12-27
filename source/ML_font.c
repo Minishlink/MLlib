@@ -293,7 +293,7 @@ u16 ML_DrawText(ML_Font *font, int x, int y, char *text, ...)
 				GX_InitTexObj(&glyphTexture, glyphData->glyphDataTexture, glyphData->textureWidth, glyphData->textureHeight, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);
 				if(!getAA())
 					GX_InitTexObjLOD(&glyphTexture, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, 0, 0, GX_ANISO_1);		
-				FreeTypeGX_copyTextureToFramebuffer(&glyphTexture, x_pos - x_offset, y_pos - glyphData->renderOffsetY - y_offset, glyphData->textureWidth, glyphData->textureHeight, colorTemp, font->alpha, 1, 1, font->angle, font->flipX, font->flipY);
+				FreeTypeGX_copyTextureToFramebuffer(&glyphTexture, x_pos - x_offset + glyphData->renderOffsetX, y_pos - glyphData->renderOffsetY - y_offset, glyphData->textureWidth, glyphData->textureHeight, colorTemp, font->alpha, 1, 1, font->angle, font->flipX, font->flipY);
 				x_pos += glyphData->glyphAdvanceX;
 				
 				if(font->style & FONT_STYLE_MASK)
@@ -432,7 +432,8 @@ bool FreeTypeGX_cacheGlyphData(ML_Font *font, wchar_t charCode)
 				font->ftSlot->bitmap_top,
 				font->ftSlot->bitmap_top,
 				textureHeight - font->ftSlot->bitmap_top,
-				NULL
+				NULL,
+				font->ftSlot->bitmap_left
 			};
 			FreeTypeGX_loadGlyphData(glyphBitmap, &charData);
 			if(charData.glyphDataTexture == NULL) return false;

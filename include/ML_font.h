@@ -24,6 +24,7 @@ typedef struct ftgxCharData_ {
 	uint16_t renderOffsetMin;	/* Texture Y axis bearing minimum value. */
 
 	uint32_t* glyphDataTexture;	/* Glyph texture bitmap data buffer. */
+	int16_t renderOffsetX;	/* Blank on the left of the character. */
 } ftgxCharData;
 
 typedef struct ftgxDataOffset_ {
