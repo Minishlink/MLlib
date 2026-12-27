@@ -390,131 +390,85 @@ bool ML_Screenshot(const char *filename)
 
 void _drawImage(GXTexObj *texObj, u8 *data, int x, int y, u16 _width, u16 _height, float scaleX, float scaleY, float angle, u8 alpha, bool tiled, u16 frame, u16 tileWidth, u16 tileHeight, bool flipX, bool flipY)
 {
-	Mtx44 m, m1, m2, mv;
-	u16 width, height;
-		
-	if(!tiled)
-	{
-		GX_InitTexObj(texObj, data, _width, _height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);	
-			if(!getAA())
+	Mtx m, m1, m2, mv;
+	f32 width, height;
+	f32 s1 = 0, s2 = 1, t1 = 0, t2 = 1, tmp;
+	
+	GX_InitTexObj(texObj, data, _width, _height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);	
+	if(!getAA())
 		GX_InitTexObjLOD(texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, 0, 0, GX_ANISO_1);
-		
-		if(getAA())
-			GX_SetCopyFilter(screenMode->aa, screenMode->sample_pattern, GX_TRUE, screenMode->vfilter);
-		else
-			GX_SetCopyFilter(GX_FALSE, screenMode->sample_pattern, GX_FALSE, screenMode->vfilter);
-		
-		GX_LoadTexObj(texObj, GX_TEXMAP0);
-
-		GX_SetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-		GX_SetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-
-		//width = (_width*scaleX)*0.5;
-		//height = (_height*scaleY)*0.5;
-		width = _width>>1;
-		height = _height>>1;
-		
-		guMtxIdentity (m1);
-		guMtxScaleApply(m1, m1, scaleX, scaleY, 1.0);
-		guVector axis = (guVector) {0, 0, 1};
-		guMtxRotAxisDeg (m2, &axis, angle);
-		guMtxConcat(m2, m1, m);
-
-		guMtxTransApply(m, m, x+width, y+height, 0);
-		guMtxConcat (GXmodelView2D, m, mv);
-		GX_LoadPosMtxImm (mv, GX_PNMTX0);
-		
-		GX_Begin(GX_QUADS, GX_VTXFMT0, 4);
-			GX_Position3f32(-width*scaleX, -height*scaleY, 0);
-			GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
-			GX_TexCoord2f32(flipX, flipY);
-
-			GX_Position3f32(width*scaleX, -height*scaleY, 0);
-			GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
-			GX_TexCoord2f32(!flipX, flipY);
-
-			GX_Position3f32(width*scaleX, height*scaleY, 0);
-			GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
-			GX_TexCoord2f32(!flipX, !flipY);
-
-			GX_Position3f32(-width*scaleX, height*scaleY, 0);
-			GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
-			GX_TexCoord2f32(flipX, !flipY);
-		GX_End();
-	}
+	
+	if(getAA())
+		GX_SetCopyFilter(screenMode->aa, screenMode->sample_pattern, GX_TRUE, screenMode->vfilter);
 	else
-	{	
+		GX_SetCopyFilter(GX_FALSE, screenMode->sample_pattern, GX_FALSE, screenMode->vfilter);
+	
+	GX_LoadTexObj(texObj, GX_TEXMAP0);
+
+	GX_SetTevOp(GX_TEVSTAGE0, GX_MODULATE);
+	GX_SetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+	
+	if(tiled)
+	{
 		u16 nbTileW = _width/tileWidth;
 		u16 nbTileH = _height/tileHeight;
 	
 		// Frame Correction by spiffen
 		f32 FRAME_CORR = 0.001f;
-		f32 s1 = (((frame%nbTileW))/(f32)nbTileW)+(FRAME_CORR/_width);
-		f32 s2 = (((frame%nbTileW)+1)/(f32)nbTileW)-(FRAME_CORR/_width);
-		f32 t1 = (((int)(frame/nbTileW))/(f32)nbTileH)+(FRAME_CORR/_height);
-		f32 t2 = (((int)(frame/nbTileW)+1)/(f32)nbTileH)-(FRAME_CORR/_height);
+		s1 = (((frame%nbTileW))/(f32)nbTileW)+(FRAME_CORR/_width);
+		s2 = (((frame%nbTileW)+1)/(f32)nbTileW)-(FRAME_CORR/_width);
+		t1 = (((int)(frame/nbTileW))/(f32)nbTileH)+(FRAME_CORR/_height);
+		t2 = (((int)(frame/nbTileW)+1)/(f32)nbTileH)-(FRAME_CORR/_height);
 		
-		f32 tmp = 0;
-		
-		if(flipX)
-		{
-			tmp = s1;
-			s1 = s2;
-			s2 = tmp;
-		}
-		if(flipY)
-		{
-			tmp = t1;
-			t1 = t2;
-			t2 = tmp;
-		}
-		
-		GX_InitTexObj(texObj, data, _width, _height, GX_TF_RGBA8, GX_CLAMP, GX_CLAMP, GX_FALSE);	
-			if(!getAA())
-		GX_InitTexObjLOD(texObj, GX_NEAR, GX_NEAR, 0.0f, 0.0f, 0.0f, 0, 0, GX_ANISO_1);
-		
-		if(getAA())
-			GX_SetCopyFilter(screenMode->aa, screenMode->sample_pattern, GX_TRUE, screenMode->vfilter);
-		else
-			GX_SetCopyFilter(GX_FALSE, screenMode->sample_pattern, GX_FALSE, screenMode->vfilter);
-
-		GX_LoadTexObj(texObj, GX_TEXMAP0);
-	
-		GX_SetTevOp(GX_TEVSTAGE0, GX_MODULATE);
-		GX_SetVtxDesc(GX_VA_TEX0, GX_DIRECT);
-	
-		width = tileWidth>>1;
-		height = tileHeight>>1;
-		
-		guMtxIdentity (m1);
-		guMtxScaleApply(m1, m1, scaleX, scaleY, 1.0);
-		guVector axis = (guVector) {0, 0, 1};
-		guMtxRotAxisDeg (m2, &axis, angle);
-		guMtxConcat(m2, m1, m);
-
-		guMtxTransApply(m, m, x+width*scaleX, y+height*scaleY, 0);
-		guMtxConcat (GXmodelView2D, m, mv);
-		GX_LoadPosMtxImm (mv, GX_PNMTX0);
-		
-	
-		GX_Begin(GX_QUADS, GX_VTXFMT0, 4);
-			GX_Position3f32(-width, -height, 0);
-			GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
-			GX_TexCoord2f32(s1, t1);
-
-			GX_Position3f32(width, -height, 0);
-			GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
-			GX_TexCoord2f32(s2, t1);
-
-			GX_Position3f32(width, height, 0);
-			GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
-			GX_TexCoord2f32(s2, t2);
-
-			GX_Position3f32(-width, height, 0);
-			GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
-			GX_TexCoord2f32(s1, t2);
-		GX_End();
+		width = tileWidth*0.5f;
+		height = tileHeight*0.5f;
 	}
+	else
+	{
+		width = _width*0.5f;
+		height = _height*0.5f;
+	}
+	
+	if(flipX)
+	{
+		tmp = s1;
+		s1 = s2;
+		s2 = tmp;
+	}
+	if(flipY)
+	{
+		tmp = t1;
+		t1 = t2;
+		t2 = tmp;
+	}
+	
+	guMtxIdentity (m1);
+	guMtxScaleApply(m1, m1, scaleX, scaleY, 1.0);
+	guVector axis = (guVector) {0, 0, 1};
+	guMtxRotAxisDeg (m2, &axis, angle);
+	guMtxConcat(m2, m1, m);
+
+	guMtxTransApply(m, m, x+width*scaleX, y+height*scaleY, 0);
+	guMtxConcat (GXmodelView2D, m, mv);
+	GX_LoadPosMtxImm (mv, GX_PNMTX0);
+	
+	GX_Begin(GX_QUADS, GX_VTXFMT0, 4);
+		GX_Position3f32(-width, -height, 0);
+		GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
+		GX_TexCoord2f32(s1, t1);
+
+		GX_Position3f32(width, -height, 0);
+		GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
+		GX_TexCoord2f32(s2, t1);
+
+		GX_Position3f32(width, height, 0);
+		GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
+		GX_TexCoord2f32(s2, t2);
+
+		GX_Position3f32(-width, height, 0);
+		GX_Color4u8(0xFF, 0xFF, 0xFF, alpha);
+		GX_TexCoord2f32(s1, t2);
+	GX_End();
 	
 	GX_LoadPosMtxImm(GXmodelView2D, GX_PNMTX0);
 
