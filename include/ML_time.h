@@ -32,9 +32,9 @@ extern void ML_InitRand();
 
 /**
 * \fn int ML_Rand(int min, int max)
-* \brief This function returns a random number between "min" and "max". Call this function after ML_InitRand().
+* \brief This function returns a random number between "min" and "max", "max" excluded. Call this function after ML_InitRand().
 * @param min Minimum number
-* @param max Maximum number
+* @param max Maximum number, excluded
 * @return Return the random number.
 */
 extern int ML_Rand(int min, int max);

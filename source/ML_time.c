@@ -32,7 +32,8 @@ void ML_InitRand()
 
 int ML_Rand(int min, int max)
 {
-	return (rand() % max) + min; 
+	if(max <= min) return min;
+	return (rand() % (max - min)) + min;
 }
 
 //---------------------------------------------
