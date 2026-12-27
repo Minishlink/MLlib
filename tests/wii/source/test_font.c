@@ -1,0 +1,14 @@
+#include "check.h"
+#include "font_ttf.h"
+
+// At size 20, every character advances by 20 pixels and 'A' is a 16x16 square above the baseline
+
+TEST(font_missing_character)
+{
+	ML_Font font;
+	CHECK(ML_LoadFontFromBuffer(&font, font_ttf, font_ttf_size, 20));
+	CHECK_EQUAL(ML_DrawText(&font, 100, 100, "AzA"), 2);
+	CHECK_PIXEL(128, 108, 0xFFFFFF);
+	CHECK_PIXEL(148, 108, 0);
+	ML_DeleteFont(&font);
+}
