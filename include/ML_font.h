@@ -59,6 +59,7 @@ typedef struct {
 	FT_Short ftDescender;
 	FT_UInt ftPointSize;
 	bool ftKerningEnabled;
+	u8 *fileData; /*!< File of the font, if it was loaded from one */
 } ML_Font;
 	   
 /**

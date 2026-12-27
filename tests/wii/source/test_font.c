@@ -12,3 +12,13 @@ TEST(font_missing_character)
 	CHECK_PIXEL(148, 108, 0);
 	ML_DeleteFont(&font);
 }
+
+TEST(font_from_file)
+{
+	ML_Font font;
+	ML_InitFAT();
+	CHECK(ML_LoadFontFromFile(&font, "/font.ttf", 20));
+	ML_DrawText(&font, 100, 100, "A");
+	CHECK_PIXEL(108, 108, 0xFFFFFF);
+	ML_DeleteFont(&font);
+}
