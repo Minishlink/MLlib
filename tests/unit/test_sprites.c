@@ -139,3 +139,17 @@ TEST(text_below_the_bottom_limit)
 	ML_DrawSpriteTextBox(&sprite, 0, 0, 100, 20, "ab\ncd");
 	CHECK_EQUAL(drawnCount, 2);
 }
+
+TEST(text_limit)
+{
+	ML_Sprite sprite = textSprite();
+	char *text = malloc(3);
+	strcpy(text, "ab");
+	ML_DrawSpriteTextLimit(&sprite, 0, 0, text, 10);
+	CHECK_EQUAL(drawnCount, 2);
+
+	drawnCount = 0;
+	ML_DrawSpriteTextLimit(&sprite, 0, 0, text, 1);
+	CHECK_EQUAL(drawnCount, 1);
+	free(text);
+}

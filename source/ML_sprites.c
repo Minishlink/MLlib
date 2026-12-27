@@ -137,10 +137,10 @@ void ML_DrawSpriteTextBox(ML_Sprite *sprite, int x, int y, int x2, int y2, const
 // Contribution of Cid2Mizard
 void ML_DrawSpriteTextLimit(ML_Sprite *sprite, int x, int y, char *text, u8 limit) 
 {
-	char temp = text[limit];  
-	text[limit] = 0;  
-	ML_DrawSpriteSimpleText(sprite, x, y, text);  
-	text[limit] = temp;
+	int i;
+	
+	for(i=0; i < limit && text[i]; i++)
+		ML_DrawTile(sprite, x+i*sprite->tileWidth*sprite->scaleX, y, (u8)(text[i]-32));
 }
 
 void ML_DrawSpriteSimpleText(ML_Sprite *sprite, int x, int y, const char *text)
