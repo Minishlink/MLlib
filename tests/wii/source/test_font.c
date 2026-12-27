@@ -30,3 +30,14 @@ TEST(font_invalid)
 	CHECK(!ML_LoadFontFromBuffer(&font, zeros, sizeof zeros, 20));
 	ML_DeleteFont(&font);
 }
+
+TEST(font_long_text)
+{
+	static char text[3001];
+	ML_Font font;
+	memset(text, 'A', sizeof text - 1);
+	CHECK(ML_LoadFontFromBuffer(&font, font_ttf, font_ttf_size, 20));
+	CHECK_EQUAL(ML_GetTextInfo(&font, "%s", text).printed, 1023);
+	CHECK_EQUAL(ML_DrawText(&font, 0, 100, "%s", text), 1023);
+	ML_DeleteFont(&font);
+}

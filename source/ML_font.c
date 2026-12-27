@@ -160,15 +160,16 @@ bool _loadFont(ML_Font *font, const char *filename, const uint8_t* buffer, FT_Lo
 u16 ML_DrawText(ML_Font *font, int x, int y, char *text, ...)
 {	
 	char buffer[1024];
-	uint16_t strLength = strlen(text);
-	if(strLength > 1024) return 0;
 	
 	bool draw = false;
 
 	va_list argp;
 	va_start(argp, text);
-	strLength = vsprintf(buffer, text, argp);
+	int length = vsnprintf(buffer, sizeof(buffer), text, argp);
 	va_end(argp);
+	if(length < 0) return 0;
+
+	uint16_t strLength = length < (int)sizeof(buffer) ? length : (int)sizeof(buffer) - 1;
 
 	wchar_t *wText = malloc(sizeof(wchar_t) * (strLength + 1));
 
@@ -314,15 +315,16 @@ ML_TextInfo ML_GetTextInfo(ML_Font* font, char* text, ...)
 	ML_TextInfo textinfo = { 0, 0, 0 };
 	
 	char buffer[1024];
-	uint16_t strLength = strlen(text);
-	if(strLength > 1024) return textinfo;
 	
 	bool draw = false;
 	
 	va_list argp;
 	va_start(argp, text);
-	strLength = vsprintf(buffer, text, argp);
+	int length = vsnprintf(buffer, sizeof(buffer), text, argp);
 	va_end(argp);
+	if(length < 0) return textinfo;
+	
+	uint16_t strLength = length < (int)sizeof(buffer) ? length : (int)sizeof(buffer) - 1;
 	
 	wchar_t *wText = malloc(sizeof(wchar_t) * (strLength + 1));
 	
