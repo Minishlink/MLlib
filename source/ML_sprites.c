@@ -92,10 +92,9 @@ static void drawText(ML_Sprite *sprite, int x, int y, int right, int bottom, con
     char buffer[1024];
 	u8 c = 0; // current char
 	
-	size = strlen(text);
-	if(size > 1024) return;
-	
-    size = vsprintf(buffer, text, argp);
+    size = vsnprintf(buffer, sizeof buffer, text, argp);
+    if(size < 0) return;
+    if(size >= (int)sizeof buffer) size = sizeof buffer - 1;
 	
     for(i=0; i < size; i++)
     {

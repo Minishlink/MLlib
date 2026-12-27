@@ -114,3 +114,14 @@ TEST(text_after_a_line_break)
 	ML_DrawSpriteTextBox(&sprite, 100, 50, 300, 300, "a\nb");
 	CHECK_EQUAL(drawn[1].x, 100);
 }
+
+TEST(text_longer_than_the_buffer)
+{
+	static char longText[3001];
+	memset(longText, 'a', 3000);
+
+	ML_Sprite sprite = textSprite();
+	sprite.tileWidth = sprite.tileHeight = 64;
+	ML_DrawSpriteText(&sprite, 0, 0, "%s", longText);
+	CHECK(drawnCount > 0);
+}
