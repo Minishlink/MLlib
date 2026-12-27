@@ -1,0 +1,7 @@
+deps/
+lib/
+wii/
+template/build/
+*.elf
+*.dol
+*.map
