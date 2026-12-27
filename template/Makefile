@@ -57,7 +57,7 @@ ifeq ($(strip $(USE_MP3)), TRUE)
 	LIBS	+= -lmad
 endif
 ifeq ($(strip $(USE_MOD)), TRUE)
-	LIBS	+= -lmodplay
+	LIBS	+= -lmodplay -laesnd
 endif
 LIBS	+= -logc -lm
 
