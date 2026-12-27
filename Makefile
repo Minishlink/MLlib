@@ -197,8 +197,9 @@ libs: $(LIBRARIES)
 #---------------------------------------------------------------------------------
 clean:
 #---------------------------------------------------------------------------------
-	rm -fr $(MLPATH)/include 
-	rm -fr $(MLPATH)/lib
+ifneq ($(strip $(MLPATH)),)
+	rm -fr $(MLPATH)/include $(MLPATH)/lib
+endif
 	rm -fr wii
 	rm -fr $(DEPS)
 	rm -fr $(LIBS)
