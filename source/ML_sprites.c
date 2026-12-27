@@ -421,7 +421,7 @@ bool ML_IsCollisionRectCircle(int x, int y, int width, int height, int centerX, 
 	if(circleDistanceX <= (width/2)) return true;
 	if(circleDistanceY <= (height/2)) return true;
 	
-	int cornerDistance = ((circleDistanceX - width/2)^2) + ((circleDistanceY - height/2)^2);
+	int cornerDistance = (circleDistanceX - width/2)*(circleDistanceX - width/2) + (circleDistanceY - height/2)*(circleDistanceY - height/2);
 
 	return (cornerDistance <= radius*radius);
 }
