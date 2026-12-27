@@ -11,9 +11,10 @@ void ML_SetPowerMode(int value)
 {
 	int fd = -1;
 
+	if (!((value > 0x2000) && (value < 0x2006))) { return; }
+
 	_flushAndClean(1, 1);
 
-	if (!((value > 0x2000) && (value < 0x2006))) { return; }
 	fd = IOS_Open("/dev/stm/immediate", 0);
 	IOS_Ioctl(fd, value, NULL, 0, NULL, 0);
 	IOS_Close(fd);
