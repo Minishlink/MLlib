@@ -105,13 +105,16 @@ static void drawText(ML_Sprite *sprite, int x, int y, int right, int bottom, con
         	y += sprite->tileHeight*sprite->scaleY;
         	j = 0;
         }
-        else if(x+j*sprite->tileWidth*sprite->scaleX >= right) 
-        { 
-        	y += sprite->tileHeight*sprite->scaleY; 
-        	ML_DrawTile(sprite, x, y, c); 
-        	j = 0;
+        else
+        {
+        	if(x+j*sprite->tileWidth*sprite->scaleX >= right)
+        	{
+        		y += sprite->tileHeight*sprite->scaleY;
+        		j = 0;
+        	}
+        	ML_DrawTile(sprite, x+j*sprite->tileWidth*sprite->scaleX, y, c);
+        	j++;
         }
-        else ML_DrawTile(sprite, x+j*sprite->tileWidth*sprite->scaleX, y, c); j++;
         
         if(y+sprite->tileHeight*sprite->scaleY >= bottom) return;
     }

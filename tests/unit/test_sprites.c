@@ -101,3 +101,16 @@ TEST(pixel_detection_with_flip)
 	other.flipX = other.flipY = false;
 	CHECK(!ML_IsCollisionEx(&sprite, &other));
 }
+
+TEST(text_after_a_line_break)
+{
+	ML_Sprite sprite = textSprite();
+	ML_DrawSpriteText(&sprite, 100, 50, "a\nb");
+	CHECK_EQUAL(drawnCount, 2);
+	CHECK_EQUAL(drawn[1].x, 100);
+	CHECK_EQUAL(drawn[1].y, 66);
+
+	drawnCount = 0;
+	ML_DrawSpriteTextBox(&sprite, 100, 50, 300, 300, "a\nb");
+	CHECK_EQUAL(drawn[1].x, 100);
+}
