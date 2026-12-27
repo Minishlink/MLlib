@@ -102,7 +102,10 @@ void _flushAndClean(bool GXyes, bool refresh)
 	if(getAsnd()) { ASND_Pause(1); ASND_End(); setAsnd(FALSE); }
 	if(getTTF()) { ML_QuitFont(); setTTF(FALSE); }
 	
+	// Before freeing the framebuffers, which are still on display
 	VIDEO_SetBlack(TRUE);
+	VIDEO_Flush();
+	VIDEO_WaitVSync();
 	
 	if(GXyes)
 	{
@@ -112,8 +115,6 @@ void _flushAndClean(bool GXyes, bool refresh)
 		GX_Flush();   
 		ML_GX_FreeMemory();
 	} 
-    
-    VIDEO_Flush();
 }
 
 // ----------------------------------------
