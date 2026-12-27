@@ -49,7 +49,7 @@ LDFLAGS	=	-g $(MACHDEP) -mrvl -Wl,-Map,$(notdir $@).map
 #---------------------------------------------------------------------------------
 # any extra libraries we wish to link with the project
 #---------------------------------------------------------------------------------
-LIBS	:=	 -lMLlib -lfreetype -lbz2 -lpng -lz -lwiiuse -lbte -lasnd
+LIBS	:=	 -lMLlib -lfreetype -lbz2 -lbrotlidec -lbrotlicommon -lpng -lz -lwiiuse -lbte -lasnd
 ifeq ($(strip $(USE_FAT)), TRUE)
 	LIBS	+= -lfat
 endif
