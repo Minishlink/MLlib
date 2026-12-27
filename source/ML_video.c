@@ -746,9 +746,9 @@ void ML_VSync()
 void ML_RefreshConsoleMode()
 {
 	ML_GetPads();
+	whichfb = 0; // The console only writes in this one
 	ML_VSync();
 	
-	whichfb ^= 1;	
 	ML_CallbackForPowerAndReset(0);
 }
 
