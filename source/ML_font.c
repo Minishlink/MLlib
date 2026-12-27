@@ -437,15 +437,15 @@ bool FreeTypeGX_cacheGlyphData(ML_Font *font, wchar_t charCode)
 				NULL
 			};
 			FreeTypeGX_loadGlyphData(glyphBitmap, &charData);
+			if(charData.glyphDataTexture == NULL) return false;
 
 			_addTexToFtMap(font, charCode, charData);
 
-			if(&charData == NULL) return 0;
-			else return 1;
+			return _findTexInFtMap(font, charCode) != NULL;
 		}
 	}
 
-	return NULL;
+	return false;
 }
 
 uint16_t FreeTypeGX_cacheGlyphDataComplete(ML_Font *font)
@@ -469,6 +469,11 @@ uint16_t FreeTypeGX_cacheGlyphDataComplete(ML_Font *font)
 void FreeTypeGX_loadGlyphData(FT_Bitmap *bmp, ftgxCharData *charData)
 {
 	uint32_t *glyphData = (uint32_t *)(memalign(32, charData->textureWidth * charData->textureHeight * 4));
+	if(glyphData == NULL)
+	{
+		charData->glyphDataTexture = NULL;
+		return;
+	}
 	memset(glyphData, 0x00, charData->textureWidth * charData->textureHeight * 4);
 	
 	uint8_t *src = (uint8_t *)bmp->buffer;
@@ -526,6 +531,7 @@ uint32_t* Metaphrasis_convertBufferToRGBA8(uint32_t* rgbaBuffer, uint16_t buffer
 {
 	uint32_t bufferSize = (bufferWidth * bufferHeight) << 2;
 	uint32_t* dataBufferRGBA8 = (uint32_t *)memalign(32, bufferSize);
+	if(dataBufferRGBA8 == NULL) return NULL;
 	memset(dataBufferRGBA8, 0x00, bufferSize);
 
 	uint8_t *src = (uint8_t *)rgbaBuffer;
@@ -680,6 +686,11 @@ void _addTexToFtMap(ML_Font *font, wchar_t charCode, ftgxCharData charData)
 {
     ftMap *s;
     s = malloc(sizeof(ftMap));
+    if(s == NULL)
+    {
+        free(charData.glyphDataTexture);
+        return;
+    }
     s->id = charCode;
     s->charData = charData;
     HASH_ADD(hh, font->fontData, id, sizeof(wchar_t), s);
