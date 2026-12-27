@@ -575,12 +575,34 @@ uint32_t* Metaphrasis_convertBufferToRGBA8(uint32_t* rgbaBuffer, uint16_t buffer
 
 uint16_t FreeTypeGX_getWidth(ML_Font *font, const wchar_t *text)
 {
-	uint16_t strWidth = 0;
+	uint16_t strWidth = 0, maxWidth = 0;
 	FT_Vector pairDelta;
 	int i = 0;
 
 	while(text[i])
 	{
+		if(text[i] == L'#') // control codes, as parsed by ML_DrawText
+		{
+			if(text[i+1] == L'c')
+			{
+				i += (text[i+2] >= L'0' && text[i+2] <= L'9') ? 3 : 2;
+				continue;
+			}
+			if(text[i+1] == L'n')
+			{
+				if(strWidth > maxWidth) maxWidth = strWidth;
+				strWidth = 0;
+				i += 2;
+				continue;
+			}
+			if(text[i+1] == L't')
+			{
+				strWidth += 12*3;
+				i += 2;
+				continue;
+			}
+		}
+
 		ftgxCharData* glyphData = _findCharData(font, text[i]);
 
 		if(glyphData != NULL)
@@ -600,7 +622,7 @@ uint16_t FreeTypeGX_getWidth(ML_Font *font, const wchar_t *text)
 		i++;
 	}
 
-	return strWidth;
+	return strWidth > maxWidth ? strWidth : maxWidth;
 }
 
 uint16_t FreeTypeGX_getWidthEx(ML_Font *font, const wchar_t *text, int i)

@@ -53,3 +53,14 @@ TEST(font_line_height)
 	CHECK_PIXEL(108, 125, 0xFFFFFF);
 	ML_DeleteFont(&font);
 }
+
+TEST(font_centered_control_code)
+{
+	ML_Font font;
+	CHECK(ML_LoadFontFromBuffer(&font, font_ttf, font_ttf_size, 20));
+	font.style = FONT_JUSTIFY_CENTER | FONT_ALIGN_TOP;
+	ML_DrawText(&font, 200, 100, "#c1A");
+	CHECK_PIXEL(195, 108, 0xFF0000);
+	CHECK_PIXEL(180, 108, 0);
+	ML_DeleteFont(&font);
+}
