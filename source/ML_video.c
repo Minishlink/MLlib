@@ -302,7 +302,7 @@ bool ML_Screenshot(const char *filename)
 		unsigned int x, y, buffWidth;
 		unsigned int width = screenMode->fbWidth;
 		unsigned int height = screenMode->xfbHeight;
-		void *buffer = xfb[whichfb];
+		void *buffer = xfb[whichfb^1]; // The one displayed
 		FILE *fp;		
 
 		// Check if the user has selected a file to write the image
