@@ -62,12 +62,14 @@ static bool readImage(PngReader *reader, FILE *fp, ML_Image *image)
 	image->width = png_get_image_width(reader->png, reader->info);
 	image->height = png_get_image_height(reader->png, reader->info);
 	if(image->width % 4 != 0 || image->height % 4 != 0) return 0;
-	if(png_get_bit_depth(reader->png, reader->info) != 8) return 0;
 	
 	// They all have to be requested before png_read_update_info
 	color_type = png_get_color_type(reader->png, reader->info);
+	png_set_scale_16(reader->png);
 	if(color_type == PNG_COLOR_TYPE_PALETTE)
 		png_set_palette_to_rgb(reader->png);
+	if(color_type == PNG_COLOR_TYPE_GRAY)
+		png_set_expand_gray_1_2_4_to_8(reader->png);
 	if(color_type == PNG_COLOR_TYPE_GRAY || color_type == PNG_COLOR_TYPE_GRAY_ALPHA)
 		png_set_gray_to_rgb(reader->png);
 	if(png_get_valid(reader->png, reader->info, PNG_INFO_tRNS))
