@@ -655,11 +655,10 @@ void ML_GX_Init()
 
 void ML_GX_Refresh()
 {
-	GX_DrawDone();
-	
 	GX_SetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
 	GX_SetColorUpdate(GX_TRUE);
 	GX_CopyDisp(xfb[whichfb],GX_TRUE);
+	GX_DrawDone(); // After the copy, so that it's finished when it's displayed
 }
 
 
