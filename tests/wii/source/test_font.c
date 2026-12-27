@@ -41,3 +41,15 @@ TEST(font_long_text)
 	CHECK_EQUAL(ML_DrawText(&font, 0, 100, "%s", text), 1023);
 	ML_DeleteFont(&font);
 }
+
+TEST(font_line_height)
+{
+	ML_Font font;
+	CHECK(ML_LoadFontFromBuffer(&font, font_ttf, font_ttf_size, 20));
+	CHECK(ML_GetTextInfo(&font, "A'_").height >= 20);
+	ML_DrawText(&font, 100, 100, "'A#nA");
+	CHECK_PIXEL(128, 108, 0xFFFFFF);
+	CHECK_PIXEL(108, 110, 0);
+	CHECK_PIXEL(108, 125, 0xFFFFFF);
+	ML_DeleteFont(&font);
+}

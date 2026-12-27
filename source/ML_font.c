@@ -180,7 +180,7 @@ u16 ML_DrawText(ML_Font *font, int x, int y, char *text, ...)
 	
 	strLength = wcslen(wText);
 	
-	u8 newLineHeight = FreeTypeGX_getHeight(font, wText) + (font->ftPointSize >> 4 > 0 ? font->ftPointSize >> 4 : 1);
+	u16 newLineHeight = FreeTypeGX_getHeight(font, wText) + (font->ftPointSize >> 4 > 0 ? font->ftPointSize >> 4 : 1);
 	
 	uint16_t x_pos = x, y_pos = y, printed = 0;
 	uint16_t x_offset = 0, y_offset = 0;
@@ -335,7 +335,7 @@ ML_TextInfo ML_GetTextInfo(ML_Font* font, char* text, ...)
 	
 	strLength = wcslen(wText);
 	
-	u8 newLineHeight = FreeTypeGX_getHeight(font, wText) + (font->ftPointSize >> 4 > 0 ? font->ftPointSize >> 4 : 1);
+	u16 newLineHeight = FreeTypeGX_getHeight(font, wText) + (font->ftPointSize >> 4 > 0 ? font->ftPointSize >> 4 : 1);
 	
 	uint16_t x = 0, y = 0;
 	uint16_t x_pos = x, y_pos = y, printed = 0;
@@ -626,7 +626,7 @@ uint16_t FreeTypeGX_getWidthEx(ML_Font *font, const wchar_t *text, int i)
 
 uint16_t FreeTypeGX_getHeight(ML_Font *font, const wchar_t *text)
 {
-	uint16_t strMax = 0, strMin = 0;
+	int16_t strMax = 0, strMin = 0;
 	int i = 0;
 
 	while(text[i])
@@ -635,8 +635,9 @@ uint16_t FreeTypeGX_getHeight(ML_Font *font, const wchar_t *text)
 
 		if(glyphData != NULL)
 		{
-			strMax = glyphData->renderOffsetMax > strMax ? glyphData->renderOffsetMax : strMax;
-			strMin = glyphData->renderOffsetMin > strMin ? glyphData->renderOffsetMin : strMin;
+			// these fields can hold negative values
+			strMax = (int16_t)glyphData->renderOffsetMax > strMax ? (int16_t)glyphData->renderOffsetMax : strMax;
+			strMin = (int16_t)glyphData->renderOffsetMin > strMin ? (int16_t)glyphData->renderOffsetMin : strMin;
 		}
 		i++;
 	}
