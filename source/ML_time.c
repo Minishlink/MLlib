@@ -37,27 +37,29 @@ int ML_Rand(int min, int max)
 }
 
 //---------------------------------------------
-s8 _fps = 0, // fps
-_fps_n = 0, // counter
-_fps_time = 0, // time
-_fps_last_time = 0; // time-1
-
 // Made by Hackotedelaplaque, thanks !
 int ML_GetFPS()
 {
-	_fps_n++;
-	_fps_time = ML_GetTime();
+	static int fps = 0, count = 0;
+	static time_t lastTime;
+	static bool started = false;
 	
-	if(_fps_last_time == 0) _fps_last_time = _fps_time;
-	else if(_fps_time != _fps_last_time)
+	time_t now = ML_GetTime();
+	count++;
+	
+	if(!started)
 	{
-		_fps_last_time = _fps_time;
-		_fps = _fps_n;
-		
-		_fps_n = 0;
+		started = true;
+		lastTime = now;
+	}
+	else if(now != lastTime)
+	{
+		lastTime = now;
+		fps = count;
+		count = 0;
 	}
 	
-	return _fps;
+	return fps;
 }
 
 //---------------------------------------------
