@@ -22,6 +22,11 @@
 #include <errno.h>
 #include <math.h>
 #include <gccore.h>
+
+// ps_guMtxConcat of libogc 3.2.1 reads its constant at a wrong address, so images can vanish
+#undef guMtxConcat
+#define guMtxConcat c_guMtxConcat
+
 #include <ogcsys.h>
 #include <ogc/ios.h>
 #include <ogc/ipc.h>
