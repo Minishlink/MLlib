@@ -340,7 +340,7 @@ bool ML_Screenshot(const char *filename)
 		png_bytep img_data = malloc(rowbytes * height);
 		if(!img_data)
 		{
-			png_destroy_write_struct (&png_ptr, (png_infopp)NULL);
+			png_destroy_write_struct (&png_ptr, &info_ptr);
 			fclose (fp);
 			return 0;
 		}
@@ -348,7 +348,8 @@ bool ML_Screenshot(const char *filename)
 		png_bytep *row_pointers = malloc (sizeof (png_bytep) * height);
 		if (!row_pointers)
 		{
-			png_destroy_write_struct (&png_ptr, (png_infopp)NULL);
+			free (img_data);
+			png_destroy_write_struct (&png_ptr, &info_ptr);
 			fclose (fp);
 			return 0;
 		}
