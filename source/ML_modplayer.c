@@ -8,6 +8,8 @@
 // The player keeps pointers into the file, and never frees it
 static char *_modFile = NULL;
 static MODPlay *_modFilePlayer = NULL;
+// Last player started, for ML_IsPlayingMOD
+static MODPlay *_lastMOD = NULL;
 
 static void _freeMODFile()
 {
@@ -39,7 +41,7 @@ void ML_InitMOD(MODPlay *play)
 
 void ML_PlayMODFromBuffer(MODPlay *play, const u8 *mod)
 {
-	if(_setMOD(play, mod)) MODPlay_Start(play);
+	if(_setMOD(play, mod)) ML_PlayMOD(play);
 }
 
 //---------------------------------------------
@@ -74,15 +76,14 @@ void ML_PlayMODFromFile(MODPlay *play, const char *filename)
 	_freeMODFile();
 	_modFile = buffer;
 	_modFilePlayer = play;
-	MODPlay_Start(play);
+	ML_PlayMOD(play);
 }
 
 //---------------------------------------------
 
 bool ML_IsPlayingMOD()
 {
-	if(ASND_StatusVoice(0) == SND_UNUSED) return 0;
-	else return 1;
+	return _lastMOD != NULL && _lastMOD->playing;
 }
 
 //---------------------------------------------
@@ -97,6 +98,7 @@ void ML_LoadMOD(MODPlay *play, const void *mod)
 void ML_PlayMOD(MODPlay *play)
 {
 	MODPlay_Start(play);
+	_lastMOD = play;
 }
 
 //---------------------------------------------
@@ -104,6 +106,7 @@ void ML_PlayMOD(MODPlay *play)
 void ML_StopMOD(MODPlay *play)
 {
 	MODPlay_Stop(play);
+	if(play == _lastMOD) _lastMOD = NULL;
 }
 
 //---------------------------------------------
