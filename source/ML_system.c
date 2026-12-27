@@ -122,11 +122,11 @@ void ML_Debug(const char* filename)
 {
 	if(fatInitDefault())
 	{
-		chdir("/");
-		mkdir("logs", 0755);
-		chdir("/logs/");
+		char path[256];
+		mkdir("/logs", 0755);
+		snprintf(path, sizeof path, "/logs/%s", filename);
 		FILE *f;
-		f = fopen(filename, "wb");
+		f = fopen(path, "wb");
 		if(f) fclose(f);
 	}
 }
