@@ -19,7 +19,7 @@ jobs:
       VERSION: ${{ inputs.version }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check that the tag is new
         run: |
           if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION"; then
