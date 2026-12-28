@@ -1,0 +1,40 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, such as 1.4
+        required: true
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag is new
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION"; then
+            echo "v$VERSION already exists"
+            exit 1
+          fi
+      - run: make -C tests unit
+      - run: make docker-template
+      - run: make docker-tests
+      - run: make release VERSION="$VERSION"
+      - name: Publish
+        run: |
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file release/notes.md \
+            release/MLlib-*.zip
+      - name: Build the published template, which downloads the new tag
+        run: |
+          unzip -q "release/MLlib-template-$VERSION.zip" -d "$RUNNER_TEMP"
+          make -C "$RUNNER_TEMP/MLlib-template-$VERSION"
