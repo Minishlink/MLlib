@@ -1,0 +1,10 @@
+#include "../test.h"
+#include "fakes.h"
+
+TEST(rgb565_order)
+{
+	CHECK_EQUAL(RGB_888_565(255, 0, 0), 0xF800);
+	CHECK_EQUAL(RGB_888_565(0, 255, 0), 0x07E0);
+	CHECK_EQUAL(RGB_888_565(0, 0, 255), 0x001F);
+	CHECK_EQUAL(RGB_888_565_2(0xFF0000), 0xF800);
+}

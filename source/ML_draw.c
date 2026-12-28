@@ -19,7 +19,7 @@ GXColor RGBA_u32_u8(u32 color)
 
 u16 RGB_888_565(u8 r, u8 g, u8 b) 
 {
-	return ((r >> 3) | ((g >> 2)<<5) | ((b >> 3)<<11)); 
+	return (((r >> 3)<<11) | ((g >> 2)<<5) | (b >> 3)); 
 }
 
 u16 BGR_RGB(u32 bgr)
