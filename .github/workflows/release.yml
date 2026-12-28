@@ -30,6 +30,10 @@ jobs:
       - run: make docker-template
       - run: make docker-tests
       - run: make release VERSION="$VERSION"
+      - run: make docker-docs VERSION="$VERSION"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: doxygen/html
       - name: Publish
         run: |
           gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file release/notes.md \
@@ -38,3 +42,16 @@ jobs:
         run: |
           unzip -q "release/MLlib-template-$VERSION.zip" -d "$RUNNER_TEMP"
           make -C "$RUNNER_TEMP/MLlib-template-$VERSION"
+
+  docs:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
