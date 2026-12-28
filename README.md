@@ -5,6 +5,12 @@ Technically, it's a wrapper of libogc and others librairies. Coding with this li
 More info [on Wiibrew](http://wiibrew.org/MLlib).
 
 ## Template
+To start a program, copy the `template` folder and run `make` in it. The only thing to install is [Docker](https://www.docker.com/products/docker-desktop/):
+```sh
+curl -L https://github.com/Minishlink/MLlib/archive/v1.4.tar.gz | tar xz --strip-components=1 MLlib-1.4/template
+mv template my-game && cd my-game && make
+```
+
 Here's the simple code to have the program running on Wii :
 ```C
 #include <MLlib.h>
@@ -26,7 +32,7 @@ int main(int argc, char **argv)
 ```
 
 ## Build
-With [Docker](https://www.docker.com/products/docker-desktop/), nothing else to install : `make docker-lib` builds the library, and `make docker-template` the template.
+With [Docker](https://www.docker.com/products/docker-desktop/), nothing else to install : `make docker-lib` builds the library, and `make docker-template` builds the template with it.
 
 To test it, `make -C tests unit` runs on your computer, and `make -C tests dolphin` runs in [Dolphin](https://dolphin-emu.org/download/).
 

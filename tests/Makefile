@@ -22,4 +22,4 @@ dolphin: wii
 	@$(ROOT)/tests/dolphin.sh $(ROOT)/tests/wii/wii.dol $(BUILD)/dolphin
 
 clean:
-	@rm -rf $(BUILD) $(ROOT)/tests/wii/build $(ROOT)/tests/wii/wii.elf $(ROOT)/tests/wii/wii.dol
+	@rm -rf $(BUILD) $(ROOT)/tests/wii/build $(ROOT)/tests/wii/wii.dol

@@ -21,16 +21,16 @@ docker-image:
 docker-lib: docker-image
 	$(DOCKER_RUN) make
 
-# the template links against the installed library, so install it first
-docker-template: docker-image
-	$(DOCKER_RUN) sh -c 'make && make install && make -C template MLPATH=$$DEVKITPRO/MLlib'
+docker-template:
+	$(MAKE) -C template MLLIB="$(CURDIR)"
 
 # see tests/Makefile
 docker-tests: docker-image
-	$(DOCKER_RUN) sh -c 'make && make install && make -C tests/wii MLPATH=$$DEVKITPRO/MLlib'
+	$(DOCKER_RUN) sh -c 'make && make install && make -C tests/wii'
 
 docker-clean: docker-image
-	$(DOCKER_RUN) sh -c 'make clean && make -C template clean MLPATH=$$DEVKITPRO/MLlib'
+	$(DOCKER_RUN) make clean
+	$(MAKE) -C template clean
 
 #---------------------------------------------------------------------------------
 else
@@ -209,8 +209,8 @@ install:
 ##---------------------------------------------------------------------------------
 	@mkdir -p $(DEVKITPRO)/MLlib/lib
 	@mkdir -p $(DEVKITPRO)/MLlib/include
-	@cp -rv $(INCDIR)*.h $(DEVKITPRO)/MLlib/include/
-	@cp -rv $(LIBS)/wii/libMLlib.a $(DEVKITPRO)/MLlib/lib/
+	@cp -rpv $(INCDIR)*.h $(DEVKITPRO)/MLlib/include/
+	@cp -rpv $(LIBS)/wii/libMLlib.a $(DEVKITPRO)/MLlib/lib/
 
 
 #---------------------------------------------------------------------------------

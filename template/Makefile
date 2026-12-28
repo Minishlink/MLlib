@@ -1,218 +1,114 @@
-# MLlib project Makefile by Minishlink
+# Builds your program with MLlib. The only thing to install is Docker, or devkitPro with MLlib.
+#   make                  build <name of this folder>.dol
+#   make MLLIB=<folder>   the same, with the MLlib of this folder instead of the version in Dockerfile
+#   make emu              build, then run in Dolphin
+#   make run WII=<ip>     build, then send it to the Homebrew Channel
+#   make clean            remove what was built
+#
+# Put your code in source, and your images, sounds and fonts in data. For data/image.png, include "image_png.h", which
+# has image_png and image_png_size.
 
-#-------------------------------------------------------
-# Just uncomment the one you want.
-# If unsure, uncomment nothing.
-# Enjoy!
-#-------------------------------------------------------
+TARGET	?=	$(notdir $(CURDIR))
+BUILD	:=	build
 
-#USE_MP3 = TRUE
-#USE_MOD = TRUE
-#USE_FAT = TRUE
+.PHONY: all emu run clean
+.DEFAULT_GOAL := all
 
-#---------------------------------------------------------------------------------
-# Clear the implicit built in rules
-#---------------------------------------------------------------------------------
-.SUFFIXES:
-#---------------------------------------------------------------------------------
 ifeq ($(strip $(DEVKITPPC)),)
-$(error "Please set DEVKITPPC in your environment. export DEVKITPPC=<path to>devkitPPC)
-endif
+#---------------------------------------------------------------------------------
+# On your computer: start this Makefile again in Docker
+#---------------------------------------------------------------------------------
+STAGE	:=	$(if $(MLLIB),toolchain,mllib)
+# Changes with Dockerfile, so that editing it builds the image again
+IMAGE	:=	mllib-template-$(STAGE):$(firstword $(shell cksum < Dockerfile))
+DOCKER	:=	docker run --rm --user $(shell id -u):$(shell id -g) -v "$(CURDIR)":/project \
+			$(if $(MLLIB),-v "$(abspath $(MLLIB))":/mllib) $(IMAGE)
+INSTALL	:=	$(if $(MLLIB),make --no-print-directory -C /mllib && make -s -C /mllib install &&)
 
-ifeq ($(strip $(MLPATH)),)
-$(error "Please set MLPATH in your environment. export MLPATH=<path to>MLlib)
-endif
+all: image
+	@$(DOCKER) sh -c '$(INSTALL) make --no-print-directory TARGET="$(TARGET)" MLLIB="$(abspath $(MLLIB))"'
+
+# Waits, because the connection is lost when the container stops
+run: all
+	@test -n "$(WII)" || { echo "Usage: make run WII=<ip shown by the Homebrew Channel>"; exit 1; }
+	@$(DOCKER) sh -c 'WIILOAD=tcp:$(WII) wiiload "$(TARGET).dol" && sleep 5'
+
+.PHONY: image
+image:
+	@docker image inspect $(IMAGE) > /dev/null 2>&1 || docker build --target $(STAGE) -t $(IMAGE) - < Dockerfile
+
+else
+#---------------------------------------------------------------------------------
+# With devkitPro
+#---------------------------------------------------------------------------------
+MLPATH	?=	$(DEVKITPRO)/MLlib
 
 include $(DEVKITPPC)/wii_rules
 
-#---------------------------------------------------------------------------------
-# TARGET is the name of the output
-# BUILD is the directory where object files & intermediate files will be placed
-# SOURCES is a list of directories containing source code
-# INCLUDES is a list of directories containing extra header files
-#---------------------------------------------------------------------------------
-TARGET		:=	$(notdir $(CURDIR))
-BUILD		:=	build
-SOURCES		:=	source
-DATA		:=	data  
-INCLUDES	:=
+SOURCES	:=	$(shell find source -name '*.c' -o -name '*.cpp')
+DATA	:=	$(wildcard data/*)
+OBJECTS	:=	$(SOURCES:%=$(BUILD)/%.o)
+FILES	:=	$(DATA:%=$(BUILD)/%.o)
 
-#---------------------------------------------------------------------------------
-# options for code generation
-#---------------------------------------------------------------------------------
+INCLUDE		:=	-Isource -I$(BUILD)/data -I$(MLPATH)/include $(PORTLIBS:%=-I%/include) \
+				-I$(PORTLIBS_PATH)/ppc/include/freetype2 -I$(LIBOGC_INC)
+CFLAGS		:=	-g -O2 -Wall $(MACHDEP) $(INCLUDE)
+CXXFLAGS	:=	$(CFLAGS)
+LDFLAGS		:=	-g $(MACHDEP) -Wl,-Map,$(BUILD)/$(TARGET).map,--no-warn-execstack
 
-CFLAGS	= -g -O2 -mrvl -Wall $(MACHDEP) $(INCLUDE)
-CXXFLAGS	=	$(CFLAGS)
+# Each library comes before those it needs. Those that your program doesn't use don't make it bigger.
+# If you play MP3s, your program has to follow the license of libmad, the GPL
+LIBS		:=	-lMLlib -lfreetype -lbz2 -lbrotlidec -lbrotlicommon -lpng -lz -lmad -lmodplay -laesnd -lasnd \
+				-lfat -lwiiuse -lbte -logc -lm
+# The one of libogc first, because portlibs has another libmad, without the MP3 player
+LIBPATHS	:=	-L$(MLPATH)/lib -L$(LIBOGC_LIB) $(PORTLIBS:%=-L%/lib)
 
-LDFLAGS	=	-g $(MACHDEP) -mrvl -Wl,-Map,$(notdir $@).map
+all: $(TARGET).dol
 
-#---------------------------------------------------------------------------------
-# any extra libraries we wish to link with the project
-#---------------------------------------------------------------------------------
-LIBS	:=	 -lMLlib -lfreetype -lbz2 -lbrotlidec -lbrotlicommon -lpng -lz -lwiiuse -lbte -lasnd
-ifeq ($(strip $(USE_FAT)), TRUE)
-	LIBS	+= -lfat
+$(TARGET).dol: $(BUILD)/$(TARGET).elf
+	@elf2dol $< $@
+	@echo "Built $@"
+
+$(BUILD)/$(TARGET).elf: $(OBJECTS) $(FILES) $(MLPATH)/lib/libMLlib.a
+	@$(CXX) $(OBJECTS) $(FILES) $(LDFLAGS) $(LIBPATHS) $(LIBS) -o $@
+
+# The headers of data must exist before compiling. The stamp builds everything again with another MLlib
+$(OBJECTS): Makefile $(BUILD)/mllib | $(FILES)
+
+ifneq ($(shell cat $(BUILD)/mllib 2> /dev/null),$(or $(MLLIB),$(MLPATH)))
+.PHONY: $(BUILD)/mllib
 endif
-ifeq ($(strip $(USE_MP3)), TRUE)
-	LIBS	+= -lmad
-endif
-ifeq ($(strip $(USE_MOD)), TRUE)
-	LIBS	+= -lmodplay -laesnd
-endif
-LIBS	+= -logc -lm
+$(BUILD)/mllib:
+	@mkdir -p $(@D)
+	@echo "$(or $(MLLIB),$(MLPATH))" > $@
 
-#---------------------------------------------------------------------------------
-# list of directories containing libraries, this must be the top level containing
-# include and lib
-#---------------------------------------------------------------------------------
-LIBDIRS	:= $(MLPATH) $(PORTLIBS)
+$(BUILD)/%.c.o: %.c
+	@echo $<
+	@mkdir -p $(@D)
+	@$(CC) -MMD -MP $(CFLAGS) -c $< -o $@
 
-#---------------------------------------------------------------------------------
-# no real need to edit anything past this point unless you need to add additional
-# rules for different file extensions
-#---------------------------------------------------------------------------------
-ifneq ($(BUILD),$(notdir $(CURDIR)))
-#---------------------------------------------------------------------------------
+$(BUILD)/%.cpp.o: %.cpp
+	@echo $<
+	@mkdir -p $(@D)
+	@$(CXX) -MMD -MP $(CXXFLAGS) -c $< -o $@
 
-export OUTPUT	:=	$(CURDIR)/$(TARGET)
+$(BUILD)/data/%.o: data/%
+	@echo $<
+	@mkdir -p $(@D)
+	@bin2s -a 32 -H $(BUILD)/data/$(subst .,_,$*).h $< | $(CC) -x assembler-with-cpp -c - -o $@
 
-export VPATH	:=	$(foreach dir,$(SOURCES),$(CURDIR)/$(dir)) \
-					$(foreach dir,$(DATA),$(CURDIR)/$(dir))
+run: all
+	@test -n "$(WII)$(WIILOAD)" || { echo "Usage: make run WII=<ip shown by the Homebrew Channel>"; exit 1; }
+	@$(if $(WII),WIILOAD=tcp:$(WII)) wiiload $(TARGET).dol
 
-export DEPSDIR	:=	$(CURDIR)/$(BUILD)
+-include $(OBJECTS:.o=.d)
 
-#---------------------------------------------------------------------------------
-# automatically build a list of object files for our project
-#---------------------------------------------------------------------------------
-CFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
-CPPFILES	:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
-sFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
-SFILES		:=	$(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.S)))
-BINFILES	:=	$(foreach dir,$(DATA),$(notdir $(wildcard $(dir)/*.*)))
-
-
-#---------------------------------------------------------------------------------
-# use CXX for linking C++ projects, CC for standard C
-#---------------------------------------------------------------------------------
-ifeq ($(strip $(CPPFILES)),)
-	export LD	:=	$(CC)
-else
-	export LD	:=	$(CXX)
 endif
 
-export OFILES	:=	$(addsuffix .o,$(BINFILES)) \
-					$(CPPFILES:.cpp=.o) $(CFILES:.c=.o) \
-					$(sFILES:.s=.o) $(SFILES:.S=.o)
+DOLPHIN	?=	$(firstword $(wildcard /Applications/Dolphin.app/Contents/MacOS/Dolphin) dolphin-emu)
 
-#---------------------------------------------------------------------------------
-# build a list of include paths
-#---------------------------------------------------------------------------------
-export INCLUDE	:=	$(foreach dir,$(INCLUDES), -iquote $(CURDIR)/$(dir)) \
-					$(foreach dir,$(LIBDIRS),-I$(dir)/include) \
-					-I$(PORTLIBS_PATH)/ppc/include/freetype2 \
-					-I$(CURDIR)/$(BUILD) \
-					-I$(LIBOGC_INC)
+emu: all
+	@"$(DOLPHIN)" -b -e "$(CURDIR)/$(TARGET).dol"
 
-#---------------------------------------------------------------------------------
-# build a list of library paths
-#---------------------------------------------------------------------------------
-export LIBPATHS	:=	-L$(LIBOGC_LIB) \
-					$(foreach dir,$(LIBDIRS),-L$(dir)/lib)
-
-export OUTPUT	:=	$(CURDIR)/$(TARGET)
-.PHONY: $(BUILD) clean
-
-#---------------------------------------------------------------------------------
-$(BUILD):
-	@[ -d $@ ] || mkdir -p $@
-	@make --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
-
-#---------------------------------------------------------------------------------
 clean:
-	@echo clean ...
-	@rm -fr $(BUILD) $(OUTPUT).elf $(OUTPUT).dol
-
-#---------------------------------------------------------------------------------
-run:
-	wiiload $(TARGET).dol
-	
-#---------------------------------------------------------------------------------
-emu:
-	dolphin-emu -e ./$(TARGET).dol
-
-all:
-	make clean
-	make
-	make run
-
-#---------------------------------------------------------------------------------
-else
-
-DEPENDS	:=	$(OFILES:.o=.d)
-
-#---------------------------------------------------------------------------------
-# main targets
-#---------------------------------------------------------------------------------
-$(OUTPUT).dol: $(OUTPUT).elf
-$(OUTPUT).elf: $(OFILES)
-
-#---------------------------------------------------------------------------------
-# This rule links in binary data with the .jpg extension
-#---------------------------------------------------------------------------------
-%.jpg.o	:	%.jpg
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	$(bin2o)
-	
-%.bin.o	:	%.bin
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)
-	
-%.bmp.o	:	%.bmp
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)
-
-%.mp3.o	:	%.mp3
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)
-	
-%.mod.o	:	%.mod
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)	
-	
-%.ogg.o	:	%.ogg
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)
-	
-%.raw.o	:	%.raw
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)	
-	
-%.wav.o	:	%.wav
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)		
-	
-%.png.o	:	%.png
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)
-	
-%.ttf.o	:	%.ttf
-#---------------------------------------------------------------------------------
-	@echo $(notdir $<)
-	@$(bin2o)
-	
-
--include $(DEPENDS)
-
-#---------------------------------------------------------------------------------
-endif
-#---------------------------------------------------------------------------------
-
+	@rm -rf $(BUILD) "$(TARGET).dol"
