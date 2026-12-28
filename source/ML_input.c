@@ -17,7 +17,6 @@ GC_Pads Pad[4];
 void ML_InitPad()
 {
 	WPAD_Init();
-	WPAD_SetDataFormat(WPAD_CHAN_ALL, WPAD_FMT_BTNS_ACC_IR);
 	WPAD_SetVRes(WPAD_CHAN_ALL, _screenWidth, _screenHeight);
 
 	PAD_Init();
@@ -39,6 +38,23 @@ void ML_SetNumberOfPads(u8 wiimotesNumber, u8 gc_padsNumber)
 //       Wii
 // ---------------
 
+// Asking for the motion and the pointer while a Wiimote connects breaks its extension, and the other Wiimotes
+static void _requestFormat(u8 wpad, bool wasEnabled)
+{
+	static u32 next[WPAD_MAX_WIIMOTES]; // In milliseconds. 0 if they are received
+	u32 now = gettime() / TB_TIMER_CLOCK;
+	
+	if(!Wiimote[wpad].Enabled)
+	{
+		if(wasEnabled) WPAD_SetDataFormat(wpad, WPAD_FMT_BTNS); // For when it comes back
+		return;
+	}
+	if(!wasEnabled) next[wpad] = (now + 500) | 1;
+	if(next[wpad] == 0 || (s32)(now - next[wpad]) < 0) return;
+	next[wpad] = WPAD_Data(wpad)->data_present & WPAD_DATA_ACCEL ? 0 : (now + 500) | 1;
+	if(next[wpad] != 0) WPAD_SetDataFormat(wpad, WPAD_FMT_BTNS_ACC_IR);
+}
+
 void ML_GetPadsWii()
 {
 	WPAD_ScanPads();
@@ -57,8 +73,10 @@ void ML_GetPadsWii()
 		up = WPAD_ButtonsUp(i);
 
 		// Is enabled
+		bool wasEnabled = Wiimote[i].Enabled;
 		if((WPAD_Probe(i, &type)) == WPAD_ERR_NONE) Wiimote[i].Enabled = 1;
 		else Wiimote[i].Enabled = 0;
+		_requestFormat(i, wasEnabled);
 
 		if(Wiimote[i].Enabled)
 		{		

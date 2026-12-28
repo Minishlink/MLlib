@@ -44,7 +44,7 @@ u64 gettime(void);
 // Values of libogc
 enum { WPAD_CHAN_ALL = -1, WPAD_CHAN_0 };
 enum { WPAD_EXP_NONE, WPAD_EXP_NUNCHUK, WPAD_EXP_CLASSIC, WPAD_EXP_GUITARHERO3 };
-enum { WPAD_ERR_NONE = 0, WPAD_ERR_NO_CONTROLLER = -1, WPAD_FMT_BTNS_ACC_IR = 2, WPAD_MAX_WIIMOTES = 5 };
+enum { WPAD_ERR_NONE = 0, WPAD_ERR_NO_CONTROLLER = -1, WPAD_FMT_BTNS = 0, WPAD_FMT_BTNS_ACC_IR = 2, WPAD_DATA_ACCEL = 2, WPAD_MAX_WIIMOTES = 5 };
 
 #define WPAD_BUTTON_2 0x0001
 #define WPAD_BUTTON_1 0x0002
@@ -96,7 +96,7 @@ typedef struct {
 		struct { joystick_t js; } gh3;
 	};
 } expansion_t;
-typedef struct { expansion_t exp; } WPADData;
+typedef struct { u16 data_present; expansion_t exp; } WPADData;
 
 s32 WPAD_Init(void);
 s32 WPAD_SetDataFormat(s32 channel, s32 format);

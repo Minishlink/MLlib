@@ -29,6 +29,31 @@ TEST(wiimote_disconnect)
 	CHECK(!Wiimote[0].Released.A);
 }
 
+// Asking for the motion while a Wiimote connects breaks its extension
+TEST(format_after_connecting)
+{
+	int i;
+	ML_InitPad();
+	for(i = 0; i < 2; i++)
+	{
+		ML_GetPads();
+		CHECK_EQUAL(fakeWiimotes[0].format, WPAD_FMT_BTNS);
+		fakeWiimotes[0].isConnected = true;
+		ML_GetPads();
+		CHECK_EQUAL(fakeWiimotes[0].format, WPAD_FMT_BTNS);
+		fakeTime += 600;
+		ML_GetPads();
+		CHECK_EQUAL(fakeWiimotes[0].format, WPAD_FMT_BTNS_ACC_IR);
+		// Asked again if it didn't work
+		fakeWiimotes[0].format = WPAD_FMT_BTNS;
+		fakeTime += 600;
+		ML_GetPads();
+		CHECK_EQUAL(fakeWiimotes[0].format, WPAD_FMT_BTNS_ACC_IR);
+		fakeWiimotes[0].isConnected = false;
+		ML_GetPads();
+	}
+}
+
 // The three expansions use the same bits for their buttons
 static void getExpansions(int type, u32 held)
 {

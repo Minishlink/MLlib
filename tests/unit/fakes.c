@@ -4,6 +4,7 @@ FakeWiimote fakeWiimotes[WPAD_MAX_WIIMOTES];
 FakePad fakePads[4];
 Drawn drawn[256];
 int drawnCount;
+u32 fakeTime;
 
 GXRModeObj *screenMode;
 int _screenWidth, _screenHeight;
@@ -28,10 +29,17 @@ void DCFlushRange(void *start, u32 size) {}
 void GX_InitTexObj(GXTexObj *object, void *data, u16 width, u16 height, u8 format, u8 wrapS, u8 wrapT, u8 mipmap) {}
 void GX_InitTexObjLOD(GXTexObj *object, u8 min, u8 mag, f32 minLod, f32 maxLod, f32 bias, u8 clamp, u8 edge, u8 aniso) {}
 void GX_InvalidateTexAll(void) {}
-u64 gettime(void) { return 0; }
+u64 gettime(void) { return (u64)fakeTime * TB_TIMER_CLOCK; }
 
 s32 WPAD_Init(void) { return 0; }
-s32 WPAD_SetDataFormat(s32 channel, s32 format) { return 0; }
+
+s32 WPAD_SetDataFormat(s32 channel, s32 format)
+{
+	int i;
+	for(i = 0; i < 4; i++) if(channel == WPAD_CHAN_ALL || channel == i) fakeWiimotes[i].format = format;
+	return 0;
+}
+
 s32 WPAD_SetVRes(s32 channel, u32 width, u32 height) { return 0; }
 s32 WPAD_ScanPads(void) { return 0; }
 s32 WPAD_Rumble(s32 channel, int status) { return 0; }
@@ -53,6 +61,7 @@ void WPAD_Expansion(int channel, expansion_t *expansion) { *expansion = fakeWiim
 WPADData *WPAD_Data(int channel)
 {
 	static WPADData data;
+	data.data_present = fakeWiimotes[channel].format == WPAD_FMT_BTNS_ACC_IR ? WPAD_DATA_ACCEL : 0;
 	data.exp = fakeWiimotes[channel].expansion;
 	return &data;
 }
