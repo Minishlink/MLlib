@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4 (not released yet)
+## 1.4 (2026-12-28)
 
 Bug fixes only, see the commits for the details. Programs written for 1.3 compile without changes, but some may look or behave differently:
 
