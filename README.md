@@ -5,11 +5,13 @@ Technically, it's a wrapper of libogc and others librairies. Coding with this li
 More info [on Wiibrew](http://wiibrew.org/MLlib).
 
 ## Template
-To start a program, copy the `template` folder and run `make` in it. The only thing to install is [Docker](https://www.docker.com/products/docker-desktop/):
+To start a program, download the template and run `make` in it. The only thing to install is [Docker](https://www.docker.com/products/docker-desktop/):
 ```sh
-curl -L https://github.com/Minishlink/MLlib/archive/v1.4.tar.gz | tar xz --strip-components=1 MLlib-1.4/template
-mv template my-game && cd my-game && make
+curl -LO https://github.com/Minishlink/MLlib/releases/download/v1.4/MLlib-template-1.4.zip
+unzip MLlib-template-1.4.zip && mv MLlib-template-1.4 my-game && cd my-game && make
 ```
+
+If you have devkitPro, you can instead extract `MLlib-1.4.zip`, from the [releases](https://github.com/Minishlink/MLlib/releases), into `$DEVKITPRO`.
 
 Here's the simple code to have the program running on Wii :
 ```C
@@ -37,6 +39,8 @@ With [Docker](https://www.docker.com/products/docker-desktop/), nothing else to 
 To test it, `make -C tests unit` runs on your computer, and `make -C tests dolphin` runs in [Dolphin](https://dolphin-emu.org/download/).
 
 See [what changed](CHANGELOG.md).
+
+To make a release, set the version in `template/Dockerfile` and in this file, date its section of the changelog, push, then run the `release` workflow in the Actions tab of GitHub. `make release VERSION=<version>` makes the same files on your computer, in `release`.
 
 ## Authors :
  * Minishlink
