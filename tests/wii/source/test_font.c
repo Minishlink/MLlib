@@ -75,3 +75,15 @@ TEST(font_underline_color)
 	CHECK_PIXEL(116, 133, 0xFF0000);
 	ML_DeleteFont(&font);
 }
+
+TEST(font_smooth_edges)
+{
+	ML_Font font;
+	// 'A' is 15.2 pixels wide, so its last column is covered by a fifth
+	CHECK(ML_LoadFontFromBuffer(&font, font_ttf, font_ttf_size, 19));
+	ML_DrawText(&font, 100, 100, "A");
+	CHECK_PIXEL(114, 108, 0xFFFFFF);
+	u32 edge = pixel(115, 108) & 0xFF;
+	CHECK(edge > 40 && edge < 62);
+	ML_DeleteFont(&font);
+}

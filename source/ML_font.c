@@ -473,7 +473,10 @@ void FreeTypeGX_loadGlyphData(FT_Bitmap *bmp, ftgxCharData *charData)
 		charData->glyphDataTexture = NULL;
 		return;
 	}
-	memset(glyphData, 0x00, charData->textureWidth * charData->textureHeight * 4);
+	// White, and transparent. The color of the text multiplies it
+	uint32_t i;
+	for(i = 0; i < charData->textureWidth * charData->textureHeight; i++)
+		glyphData[i] = 0xFFFFFF00;
 	
 	uint8_t *src = (uint8_t *)bmp->buffer;
 	uint16_t imagePosY = 0, imagePosX = 0;
@@ -483,7 +486,7 @@ void FreeTypeGX_loadGlyphData(FT_Bitmap *bmp, ftgxCharData *charData)
 	{
 		for(imagePosX = 0; imagePosX < bmp->width; imagePosX++) 
 		{
-			*ptr++ = EXPLODE_UINT8_TO_UINT32(*src);
+			*ptr++ = 0xFFFFFF00 | *src;
 			src++;
 		}
 		ptr = dest += charData->textureWidth;
