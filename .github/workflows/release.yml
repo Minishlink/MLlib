@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version to release, such as 1.4
+        description: Version to release, such as 1.4.1
         required: true
 
 permissions:
@@ -20,8 +20,12 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-      - name: Check that the tag is new
+      - name: Check the version, and that its tag is new
         run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "$VERSION isn't like 1.4.1"
+            exit 1
+          fi
           if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION"; then
             echo "v$VERSION already exists"
             exit 1
@@ -36,7 +40,9 @@ jobs:
           path: doxygen/html
       - name: Publish
         run: |
-          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file release/notes.md \
+          previous=$( (git ls-remote --tags --refs origin 'v*' | sed 's#.*/##'; echo "v$VERSION") | sort -V | grep -B1 -xF "v$VERSION" | head -1)
+          printf '\n**All changes**: %s\n' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$previous...v$VERSION" >> release/notes.md
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --title "v$VERSION" --notes-file release/notes.md \
             release/MLlib-*.zip
       - name: Build the published template, which downloads the new tag
         run: |

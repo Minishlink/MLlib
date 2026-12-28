@@ -40,7 +40,7 @@ To test it, `make -C tests unit` runs on your computer, and `make -C tests dolph
 
 See the [documentation](https://minishlink.github.io/MLlib/), which `make docker-docs` makes in `doxygen/html`, and [what changed](CHANGELOG.md).
 
-To make a release, set the version in `template/Dockerfile` and in this file, date its section of the changelog, push, then run the `release` workflow in the Actions tab of GitHub. It also publishes the documentation. `make release` makes the same files on your computer, in `release`.
+To make a release, set the version, such as 1.4.1, in `template/Dockerfile` and in this file, date its section of the changelog, push, then run the `release` workflow in the Actions tab of GitHub. It also publishes the documentation. `make release` makes the same files on your computer, in `release`.
 
 ## Authors :
  * Minishlink
