@@ -3,17 +3,18 @@
 #---------------------------------------------------------------------------------
 
 #---------------------------------------------------------------------------------
-# docker-* targets run the build in a container, no local devkitPro needed
+# docker-* and release targets run the build in a container, no local devkitPro needed
 #---------------------------------------------------------------------------------
-ifneq ($(filter docker-%,$(MAKECMDGOALS)),)
+ifneq ($(filter docker-% release,$(MAKECMDGOALS)),)
 #---------------------------------------------------------------------------------
 
 DOCKER		?=	docker
 DOCKER_IMAGE	?=	mllib-devkitppc
 DOCKER_RUN	:=	$(DOCKER) run --rm --user $(shell id -u):$(shell id -g) \
 			-v "$(CURDIR)":/mllib $(DOCKER_IMAGE)
+RELEASE		:=	release
 
-.PHONY: docker-image docker-lib docker-template docker-tests docker-clean
+.PHONY: docker-image docker-lib docker-template docker-tests docker-clean release release-check
 
 docker-image:
 	$(DOCKER) build -t $(DOCKER_IMAGE) - < Dockerfile
@@ -31,6 +32,27 @@ docker-tests: docker-image
 docker-clean: docker-image
 	$(DOCKER_RUN) make clean
 	$(MAKE) -C template clean
+
+release-check:
+	@test -n "$(VERSION)" || { echo "Usage: make release VERSION=<version>"; exit 1; }
+	@grep -qxF "ARG MLLIB_VERSION=v$(VERSION)" template/Dockerfile || \
+		{ echo "template/Dockerfile doesn't download v$(VERSION)"; exit 1; }
+	@heading=$$(awk -v v="$(VERSION)" '$$1 == "##" && $$2 == v' CHANGELOG.md); \
+		test -n "$$heading" || { echo "CHANGELOG.md has no section for $(VERSION)"; exit 1; }; \
+		case "$$heading" in *"not released"*) echo "Set the date of $(VERSION) in CHANGELOG.md"; exit 1;; esac
+
+# The template is the committed one
+release: release-check docker-image
+	$(DOCKER_RUN) sh -c 'make clean && make'
+	rm -rf $(RELEASE)
+	mkdir -p $(RELEASE)/MLlib/include $(RELEASE)/MLlib/lib
+	cp include/*.h $(RELEASE)/MLlib/include/
+	cp lib/wii/libMLlib.a $(RELEASE)/MLlib/lib/
+	cp LICENSE CHANGELOG.md $(RELEASE)/MLlib/
+	cd $(RELEASE) && zip -qr MLlib-$(VERSION).zip MLlib && rm -r MLlib
+	git archive --prefix=MLlib-template-$(VERSION)/ -o $(RELEASE)/MLlib-template-$(VERSION).zip HEAD:template
+	awk -v v="$(VERSION)" '$$1 == "##" { p = $$2 == v; next } p' CHANGELOG.md > $(RELEASE)/notes.md
+	printf '\nBuilt with `%s`.\n' "$$(awk '/^FROM/ { print $$2 }' Dockerfile)" >> $(RELEASE)/notes.md
 
 #---------------------------------------------------------------------------------
 else

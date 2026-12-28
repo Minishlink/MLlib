@@ -7,3 +7,4 @@ tests/wii/build/
 *.elf
 *.dol
 *.map
+/release/
