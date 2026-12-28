@@ -14,7 +14,7 @@ DOCKER_RUN	:=	$(DOCKER) run --rm --user $(shell id -u):$(shell id -g) \
 			-v "$(CURDIR)":/mllib $(DOCKER_IMAGE)
 RELEASE		:=	release
 
-.PHONY: docker-image docker-lib docker-template docker-tests docker-clean release release-check
+.PHONY: docker-image docker-lib docker-template docker-tests docker-manual docker-clean release release-check
 
 docker-image:
 	$(DOCKER) build -t $(DOCKER_IMAGE) - < Dockerfile
@@ -28,6 +28,9 @@ docker-template:
 # see tests/Makefile
 docker-tests: docker-image
 	$(DOCKER_RUN) sh -c 'make && make install && make -C tests/wii'
+
+docker-manual: docker-image
+	$(DOCKER_RUN) sh -c 'make && make install && make -C tests/manual $(if $(WII),&& WIILOAD=tcp:$(WII) wiiload tests/manual/manual.dol && sleep 5)'
 
 docker-clean: docker-image
 	$(DOCKER_RUN) make clean

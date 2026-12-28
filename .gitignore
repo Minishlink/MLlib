@@ -4,6 +4,7 @@ lib/
 template/build/
 tests/build/
 tests/wii/build/
+tests/manual/build/
 *.elf
 *.dol
 *.map

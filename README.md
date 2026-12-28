@@ -36,7 +36,7 @@ int main(int argc, char **argv)
 ## Build
 With [Docker](https://www.docker.com/products/docker-desktop/), nothing else to install : `make docker-lib` builds the library, and `make docker-template` builds the template with it.
 
-To test it, `make -C tests unit` runs on your computer, and `make -C tests dolphin` runs in [Dolphin](https://dolphin-emu.org/download/).
+To test it, `make -C tests unit` runs on your computer, and `make -C tests dolphin` runs in [Dolphin](https://dolphin-emu.org/download/). What needs eyes and ears, mostly on a real Wii, is in the [manual tests](tests/manual/README.md).
 
 See [what changed](CHANGELOG.md).
 
