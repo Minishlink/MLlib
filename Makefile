@@ -3,6 +3,10 @@
 #---------------------------------------------------------------------------------
 
 #---------------------------------------------------------------------------------
+# Shown in the documentation, unless VERSION is given
+TEMPLATE_VERSION	:=	$(shell sed -n 's/^ARG MLLIB_VERSION=v//p' template/Dockerfile)
+
+#---------------------------------------------------------------------------------
 # docker-* and release targets run the build in a container, no local devkitPro needed
 #---------------------------------------------------------------------------------
 ifneq ($(filter docker-% release,$(MAKECMDGOALS)),)
@@ -14,7 +18,7 @@ DOCKER_RUN	:=	$(DOCKER) run --rm --user $(shell id -u):$(shell id -g) \
 			-v "$(CURDIR)":/mllib $(DOCKER_IMAGE)
 RELEASE		:=	release
 
-.PHONY: docker-image docker-lib docker-template docker-tests docker-manual docker-clean release release-check
+.PHONY: docker-image docker-lib docker-template docker-tests docker-manual docker-docs docker-clean release release-check
 
 docker-image:
 	$(DOCKER) build -t $(DOCKER_IMAGE) - < Dockerfile
@@ -31,6 +35,11 @@ docker-tests: docker-image
 
 docker-manual: docker-image
 	$(DOCKER_RUN) sh -c 'make && make install && make -C tests/manual $(if $(WII),&& WIILOAD=tcp:$(WII) wiiload tests/manual/manual.dol && sleep 5)'
+
+# in doxygen/html
+docker-docs:
+	printf 'FROM debian:trixie-slim\nRUN apt-get update && apt-get install -y --no-install-recommends doxygen\n' | $(DOCKER) build -t mllib-doxygen -
+	$(DOCKER) run --rm --user $(shell id -u):$(shell id -g) -e VERSION="$(or $(VERSION),$(TEMPLATE_VERSION))" -v "$(CURDIR)":/mllib -w /mllib mllib-doxygen doxygen mllib.dox
 
 docker-clean: docker-image
 	$(DOCKER_RUN) make clean
@@ -267,7 +276,7 @@ endif
 #---------------------------------------------------------------------------------
 docs:
 #---------------------------------------------------------------------------------
-	doxygen mllib.dox
+	VERSION="$(or $(VERSION),$(TEMPLATE_VERSION))" doxygen mllib.dox
 
 -include $(DEPSDIR)/*.d
 

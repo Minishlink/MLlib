@@ -9,3 +9,4 @@ tests/manual/build/
 *.dol
 *.map
 /release/
+/doxygen/

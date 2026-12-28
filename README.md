@@ -38,9 +38,9 @@ With [Docker](https://www.docker.com/products/docker-desktop/), nothing else to 
 
 To test it, `make -C tests unit` runs on your computer, and `make -C tests dolphin` runs in [Dolphin](https://dolphin-emu.org/download/). What needs eyes and ears, mostly on a real Wii, is in the [manual tests](tests/manual/README.md).
 
-See [what changed](CHANGELOG.md).
+See the [documentation](https://minishlink.github.io/MLlib/), which `make docker-docs` makes in `doxygen/html`, and [what changed](CHANGELOG.md).
 
-To make a release, set the version in `template/Dockerfile` and in this file, date its section of the changelog, push, then run the `release` workflow in the Actions tab of GitHub. `make release VERSION=<version>` makes the same files on your computer, in `release`.
+To make a release, set the version in `template/Dockerfile` and in this file, date its section of the changelog, push, then run the `release` workflow in the Actions tab of GitHub. It also publishes the documentation. `make release VERSION=<version>` makes the same files on your computer, in `release`.
 
 ## Authors :
  * Minishlink
