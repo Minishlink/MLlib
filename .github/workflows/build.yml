@@ -13,3 +13,4 @@ jobs:
       - run: make -C tests unit
       - run: make docker-template
       - run: make docker-tests
+      - run: make docker-manual
