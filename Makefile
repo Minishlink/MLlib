@@ -3,8 +3,8 @@
 #---------------------------------------------------------------------------------
 
 #---------------------------------------------------------------------------------
-# Shown in the documentation, unless VERSION is given
-TEMPLATE_VERSION	:=	$(shell sed -n 's/^ARG MLLIB_VERSION=v//p' template/Dockerfile)
+# Version to release, also shown in the documentation
+export VERSION	?=	$(shell sed -n 's/^ARG MLLIB_VERSION=v//p' template/Dockerfile)
 
 #---------------------------------------------------------------------------------
 # docker-* and release targets run the build in a container, no local devkitPro needed
@@ -39,14 +39,13 @@ docker-manual: docker-image
 # in doxygen/html
 docker-docs:
 	printf 'FROM debian:trixie-slim\nRUN apt-get update && apt-get install -y --no-install-recommends doxygen\n' | $(DOCKER) build -t mllib-doxygen -
-	$(DOCKER) run --rm --user $(shell id -u):$(shell id -g) -e VERSION="$(or $(VERSION),$(TEMPLATE_VERSION))" -v "$(CURDIR)":/mllib -w /mllib mllib-doxygen doxygen mllib.dox
+	$(DOCKER) run --rm --user $(shell id -u):$(shell id -g) -e VERSION="$(VERSION)" -v "$(CURDIR)":/mllib -w /mllib mllib-doxygen doxygen mllib.dox
 
 docker-clean: docker-image
 	$(DOCKER_RUN) make clean
 	$(MAKE) -C template clean
 
 release-check:
-	@test -n "$(VERSION)" || { echo "Usage: make release VERSION=<version>"; exit 1; }
 	@grep -qxF "ARG MLLIB_VERSION=v$(VERSION)" template/Dockerfile || \
 		{ echo "template/Dockerfile doesn't download v$(VERSION)"; exit 1; }
 	@heading=$$(awk -v v="$(VERSION)" '$$1 == "##" && $$2 == v' CHANGELOG.md); \
@@ -276,7 +275,7 @@ endif
 #---------------------------------------------------------------------------------
 docs:
 #---------------------------------------------------------------------------------
-	VERSION="$(or $(VERSION),$(TEMPLATE_VERSION))" doxygen mllib.dox
+	doxygen mllib.dox
 
 -include $(DEPSDIR)/*.d
 
